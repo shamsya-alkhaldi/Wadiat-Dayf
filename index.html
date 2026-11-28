@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>وديعة ضيف | حفظ أمانات ومقتنيات ضيوف الرحمن</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { cairo: ['Cairo', 'sans-serif'] },
+          colors: { primary: '#0B2523', secondary: '#134E48', gold: '#D4AF37', goldLight: '#F3E5AB', sand: '#FAF8F5' }
+        }
+      }
+    }
+  </script>
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <style>
+    body { font-family: 'Cairo', sans-serif !important; background-color: #FAF8F5; top: 0px !important; scroll-behavior: smooth; }
+    .gold-gradient { background: linear-gradient(135deg, #D4AF37 0%, #AA7C11 100%); }
+    .emerald-gradient { background: linear-gradient(135deg, #0B2523 0%, #164E48 100%); }
+    input, select { font-family: 'Cairo', sans-serif !important; font-weight: 700 !important; color: #0f172a !important; }
+    input::placeholder { font-weight: 600 !important; color: #64748b !important; }
+    
+    .goog-te-combo { padding: 4px 8px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 12px; font-family: 'Cairo', sans-serif; background: #fff; color: #0f172a; outline: none; cursor: pointer; }
+    .goog-te-gadget { font-size: 0px !important; }
+    .goog-te-gadget span { display: none; }
+    .goog-logo-link { display: none !important; }
+    #google_translate_element { display: inline-block; }
+  </style>
+
+  <script type="text/javascript">
+    const API_BASE_URL = "https://rafajmeel.alwaysdata.net/wadeeat_aldaif";
+
+    function googleTranslateElementInit() {
+      new google.translate.TranslateElement({
+        pageLanguage: 'ar',
+        includedLanguages: 'ar,en,ur,id,fr,tr,bn,fa,zh-CN',
+        layout: google.translate.TranslateElement.InlineLayout.SIMPLE,
+        autoDisplay: false
+      }, 'google_translate_element');
+    }
+
+    async function syncBookingStatusFromServer(booking) {
+      if (!booking || !booking.code) return booking;
+
+      try {
+        const url = `${API_BASE_URL}/get_deposit_status.php?ticket_code=${encodeURIComponent(booking.code)}`;
+        const response = await fetch(url, {
+          method: "GET",
+          credentials: "include",
+          cache: "no-store"
+        });
+
+        if (!response.ok) return booking;
+
+        const payload = await response.json();
+        if (!payload || payload.success === false || !payload.data) return booking;
+
+        const serverData = payload.data;
+        const latestStatus = serverData.status_text || serverData.status || booking.status;
+
+        const updatedBooking = {
+          ...booking,
+          code: serverData.ticket_code || booking.code,
+          guestName: serverData.guest_name || booking.guestName,
+          guestPhone: serverData.guest_phone || booking.guestPhone,
+          guestId: serverData.guest_id_number || booking.guestId,
+          docType: serverData.doc_type || booking.docType,
+          serviceType: serverData.service_type || booking.serviceType,
+          location: serverData.deposit_location || booking.location,
+          baggageCount: serverData.baggage_count || booking.baggageCount,
+          status: latestStatus
+        };
+
+        let allBookings = JSON.parse(localStorage.getItem("wadeea_bookings") || "[]");
+        const index = allBookings.findIndex(b => b.code === updatedBooking.code);
+        if (index !== -1) {
+          allBookings[index] = { ...allBookings[index], ...updatedBooking };
+        } else {
+          allBookings.unshift(updatedBooking);
+        }
+        localStorage.setItem("wadeea_bookings", JSON.stringify(allBookings));
+
+        return updatedBooking;
+      } catch (err) {
+        console.warn("تعذر مزامنة حالة الوديعة من السيرفر:", err);
+        return booking;
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", async function() {
+      const currentUser = localStorage.getItem("currentUser");
+      const bookings = JSON.parse(localStorage.getItem("wadeea_bookings") || "[]");
+      let currentBooking = bookings.find(b => currentUser && b.guestName && b.guestName.trim() === currentUser.trim());
+      
+      const navUserBadge = document.getElementById("navUserBadge");
+      const navLoginLink = document.getElementById("navLoginLink");
+      const navLogoutBtn = document.getElementById("navLogoutBtn");
+
+      if (currentUser) {
+        if(navUserBadge) {
+          navUserBadge.innerText = "أهلاً، " + currentUser;
+          navUserBadge.classList.remove("hidden");
+        }
+        if(navLogoutBtn) navLogoutBtn.classList.remove("hidden");
+        if(navLoginLink) navLoginLink.classList.add("hidden");
+
+        if (currentBooking && currentBooking.code) {
+          loadUserBookingToMain(currentBooking);
+          currentBooking = await syncBookingStatusFromServer(currentBooking);
+          loadUserBookingToMain(currentBooking);
+        } else {
+          const guestNameInput = document.getElementById("guestName");
+          if (guestNameInput && !guestNameInput.value) {
+            guestNameInput.value = currentUser;
+          }
+          resetTicketCard();
+        }
+      } else {
+        if(navLoginLink) navLoginLink.classList.remove("hidden");
+        if(navUserBadge) navUserBadge.classList.add("hidden");
+        if(navLogoutBtn) navLogoutBtn.classList.add("hidden");
+        resetTicketCard();
+      }
+      updateTrackingText();
+      updatePhonePlaceholder();
+    });
+
+    function handleLogout() {
+      localStorage.removeItem("currentUser");
+      window.location.reload();
+    }
+  </script>
+  <script type="text/javascript" src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+</head>
+<body class="text-slate-800 antialiased flex flex-col min-h-screen">
+
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur-md shadow-sm border-b border-gold/20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+      
+      <a href="index.html" class="flex items-center gap-3">
+        <img src="logo.png" alt="شعار وديعة ضيف" class="w-12 h-12 object-contain rounded-2xl shadow-md border border-gold/40" onerror="this.style.display='none'">
+        <div>
+          <span class="text-2xl font-black tracking-tight text-primary">وديعة <span class="text-gold">ضيف</span></span>
+          <p class="text-sm text-slate-600 font-bold">أمانة • سهولة • راحة بال</p>
+        </div>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-5 font-extrabold text-sm text-primary">
+        <a id="navLoginLink" href="login.html" class="hover:text-gold transition flex items-center gap-1.5">
+          <i class="fa-solid fa-user text-gold"></i>
+          تسجيل الدخول
+        </a>
+
+        <div class="flex items-center gap-3">
+          <span id="navUserBadge" class="hidden font-extrabold text-primary text-base"></span>
+          <button id="navLogoutBtn" onclick="handleLogout()" class="hidden px-3 py-1 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-100 text-xs transition font-extrabold">
+            <i class="fa-solid fa-right-from-bracket ml-1"></i> خروج
+          </button>
+        </div>
+
+        <span class="text-slate-300">|</span>
+
+        <a href="#about" class="hover:text-gold transition">عن المنصة</a>
+        <a href="#how-it-works" class="hover:text-gold transition">كيف نعمل؟</a>
+        <a href="#booking-section" class="hover:text-gold transition">حفظ أمانة جديدة</a>
+        <a href="dashboard.html" class="hover:text-gold transition">تتبع أماناتك</a>
+      </nav>
+
+      <div class="flex items-center gap-3">
+        <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-slate-100 border border-slate-200 text-slate-800 text-xs font-extrabold shadow-sm">
+          <i class="fa-solid fa-globe text-gold text-sm"></i>
+          <div id="google_translate_element"></div>
+        </div>
+
+        <a href="#booking-section" class="hidden sm:flex px-6 py-2.5 rounded-full gold-gradient text-white text-sm font-black shadow-lg shadow-gold/20 hover:scale-105 transition transform items-center gap-2">
+          <i class="fa-solid fa-suitcase-rolling"></i>
+          إيداع أمتعة الآن
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <section id="about" class="relative overflow-hidden emerald-gradient text-white py-20 lg:py-28 px-4">
+    <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+      
+      <div class="lg:col-span-7 space-y-6 text-center lg:text-right">
+        <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 text-goldLight border border-gold/40 text-sm font-bold">
+          <i class="fa-solid fa-shield-halved text-gold"></i>
+          خدمة رقمية معتمدة لحفظ أمتعة ومقتنيات ضيوف الرحمن
+        </div>
+
+        <h1 class="text-4xl sm:text-5xl lg:text-6xl font-black leading-tight">
+          تفرّغ لنسكك وعبادتك..<br>
+          <span class="text-gold">وأماناتك في حفظٍ أمين.</span>
+        </h1>
+
+        <p class="text-slate-100 text-lg sm:text-xl max-w-2xl mx-auto lg:mx-0 leading-relaxed font-semibold">
+          منصة رقمية متكاملة تتيح لك حفظ حقائبك ومقتنياتك في الخزائن الذكية بنفسك أو عبر خدمة الموظف، مع فتح وإدراج فوري عبر رمز الاستجابة السريع ورقم الفتح الخاص.
+        </p>
+
+        <div class="pt-4 flex flex-wrap items-center justify-center lg:justify-start gap-4">
+          <a href="#booking-section" class="px-8 py-3.5 rounded-xl gold-gradient text-white font-extrabold text-base shadow-xl hover:opacity-95 transition">
+            احجز مكان أمتعتك الآن
+          </a>
+          <a href="#how-it-works" class="px-8 py-3.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/30 text-base font-bold transition">
+            تعرف على خطوات الخدمة
+          </a>
+        </div>
+      </div>
+
+      <div class="lg:col-span-5 flex justify-center">
+        <div class="w-full max-w-md bg-white/10 backdrop-blur-md rounded-3xl p-8 border border-white/20 shadow-2xl space-y-6">
+          <div class="flex items-center gap-4">
+            <div class="w-14 h-14 rounded-2xl bg-gold/20 flex items-center justify-center text-gold text-2xl flex-shrink-0">
+              <i class="fa-solid fa-lock text-gold"></i>
+            </div>
+            <div>
+              <h4 class="font-extrabold text-lg text-white">فتح الخزانات الذكية</h4>
+              <p class="text-sm font-bold text-slate-200">افتح الخزانة بنفسك باستخدام رمز WD الفردي</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-4">
+            <div class="w-14 h-14 rounded-2xl bg-gold/20 flex items-center justify-center text-gold text-2xl flex-shrink-0">
+              <i class="fa-solid fa-truck-ramp-box"></i>
+            </div>
+            <div>
+              <h4 class="font-extrabold text-lg text-white">خيار الموظف الشخصي</h4>
+              <p class="text-sm font-bold text-slate-200">استلام وتسليم الأمتعة في موقعك أو عبر اللوكر</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-4">
+            <div class="w-14 h-14 rounded-2xl bg-gold/20 flex items-center justify-center text-gold text-2xl flex-shrink-0">
+              <i class="fa-solid fa-bell"></i>
+            </div>
+            <div>
+              <h4 class="font-extrabold text-lg text-white">تتبع مباشر وإشعارات</h4>
+              <p class="text-sm font-bold text-slate-200">متابعة دقيقة لحالة الحقيبة طوال فترة حفظها</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <section id="how-it-works" class="py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center max-w-2xl mx-auto mb-16">
+      <span class="text-gold font-black text-base uppercase tracking-widest">تجربة ميسرة وسلسة</span>
+      <h2 class="text-3xl font-black text-primary mt-2">كيف تعمل منصة وديعة ضيف؟</h2>
+      <p class="text-slate-600 mt-3 text-base font-bold">3 خطوات بسيطة تضمن سلامة أمتعتك وسرعة استلامها</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+      <div class="bg-white rounded-2xl p-8 border border-slate-100 shadow-lg text-center relative group hover:-translate-y-2 transition duration-300">
+        <div class="w-16 h-16 rounded-2xl emerald-gradient text-gold flex items-center justify-center text-2xl mx-auto mb-6 shadow-md">
+          <i class="fa-regular fa-clipboard"></i>
+        </div>
+        <span class="absolute top-6 left-6 text-slate-200 font-black text-4xl">01</span>
+        <h3 class="text-xl font-bold text-primary mb-3">تسجيل البيانات واختيار طريقة الخدمة</h3>
+        <p class="text-slate-600 text-sm sm:text-base font-bold leading-relaxed">حدد عدد الحقائب ونقطة الحفظ، واختر الاستلام الشخصي عبر الخزانات الذكية أو عبر الموظف.</p>
+      </div>
+
+      <div class="bg-white rounded-2xl p-8 border border-slate-100 shadow-lg text-center relative group hover:-translate-y-2 transition duration-300">
+        <div class="w-16 h-16 rounded-2xl emerald-gradient text-gold flex items-center justify-center text-2xl mx-auto mb-6 shadow-md">
+          <i class="fa-solid fa-key"></i>
+        </div>
+        <span class="absolute top-6 left-6 text-slate-200 font-black text-4xl">02</span>
+        <h3 class="text-xl font-bold text-primary mb-3">استلام رمز الفتح (WD Code)</h3>
+        <p class="text-slate-600 text-sm sm:text-base font-bold leading-relaxed">تحصل فوراً على بطاقة رقمية تحتوي رمز QR ورمز الفتح الخاص بالخزانة (WD-XXXXXX).</p>
+      </div>
+
+      <div class="bg-white rounded-2xl p-8 border border-slate-100 shadow-lg text-center relative group hover:-translate-y-2 transition duration-300">
+        <div class="w-16 h-16 rounded-2xl emerald-gradient text-gold flex items-center justify-center text-2xl mx-auto mb-6 shadow-md">
+          <i class="fa-solid fa-door-open"></i>
+        </div>
+        <span class="absolute top-6 left-6 text-slate-200 font-black text-4xl">03</span>
+        <h3 class="text-xl font-bold text-primary mb-3">فتح الخزانة والاستلام</h3>
+        <p class="text-slate-600 text-sm sm:text-base font-bold leading-relaxed">ادخل الرمز لفتح اللوكر بنفسك، أو سلم واستلم أمتعتك عبر الموظف في الوقت المعتمد.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="booking-section" class="py-16 bg-slate-100/70 border-y border-slate-200">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        
+        <div class="lg:col-span-7 bg-white rounded-3xl p-8 sm:p-10 shadow-xl border border-slate-100">
+          <div class="border-b border-slate-100 pb-6 mb-6">
+            <h3 class="text-3xl font-black text-primary">نموذج حجز وإيداع أمانة</h3>
+            <p class="text-slate-600 text-base mt-1 font-bold">يرجى تعبئة التفاصيل أدناه لإصدار رمز الفتح الرقمي الخاص بك</p>
+          </div>
+
+          <div id="bookingAlertContainer"></div>
+
+          <form id="depositForm" class="space-y-6" onsubmit="handleDeposit(event)">
+            <div>
+              <label class="block text-base font-extrabold text-slate-800 mb-2">اسم ضيف الرحمن (كامل)</label>
+              <input type="text" id="guestName" required placeholder="مثال: محمد عبد الله العلي" 
+                     class="w-full px-5 py-3.5 rounded-xl border-2 border-slate-200 focus:outline-none focus:border-primary text-base font-bold text-slate-900 bg-white transition shadow-sm">
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+              <div>
+                <label class="block text-base font-extrabold text-slate-800 mb-2">نوع وثيقة الإثبات</label>
+                <select id="docType" required class="w-full px-4 py-3.5 rounded-xl border-2 border-slate-200 focus:outline-none focus:border-primary text-base font-bold text-slate-900 bg-white transition shadow-sm cursor-pointer" onchange="updateDocValidation()">
+                  <option value="الهوية الوطنية">الهوية الوطنية (للسعوديين)</option>
+                  <option value="الإقامة">الإقامة (للمقيمين)</option>
+                  <option value="جواز السفر">جواز السفر (للحجاج من الخارج)</option>
+                </select>
+              </div>
+              <div>
+                <label id="docNumberLabel" class="block text-base font-extrabold text-slate-800 mb-2">رقم الهوية / الإثبات (10 أرقام فقط)</label>
+                <input type="text" id="guestId" required placeholder="أدخل رقم الإثبات" maxlength="10"
+                       class="w-full px-5 py-3.5 rounded-xl border-2 border-slate-200 focus:outline-none focus:border-primary text-base font-bold text-slate-900 bg-white transition shadow-sm">
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+              <div>
+                <label class="block text-base font-extrabold text-slate-800 mb-2">مفتاح الدولة (بحث فوري)</label>
+                <input type="text" id="countrySearch" placeholder="ابحث عن اسم الدولة..." onkeyup="filterCountries()" class="w-full px-4 py-2 mb-2 rounded-lg border border-slate-300 text-sm font-bold bg-white">
+                <select id="countryCode" onchange="updatePhonePlaceholder()" class="w-full px-4 py-3.5 rounded-xl border-2 border-slate-200 focus:outline-none focus:border-primary text-base font-bold text-slate-900 bg-white transition shadow-sm cursor-pointer" dir="ltr">
+                  <option value="+966" data-placeholder="5XXXXXXXX" data-max="9">🇸🇦 +966 (المملكة العربية السعودية)</option>
+                  <option value="+971" data-placeholder="5XXXXXXXX" data-max="9">🇦🇪 +971 (الإمارات العربية المتحدة)</option>
+                  <option value="+20" data-placeholder="10XXXXXXXX" data-max="10">🇪🇬 +20 (جمهورية مصر العربية)</option>
+                  <option value="+962" data-placeholder="7XXXXXXXX" data-max="9">🇯🇴 +962 (المملكة الأردنية الهاشمية)</option>
+                  <option value="+965" data-placeholder="XXXXXXXX" data-max="8">🇰🇼 +965 (دولة الكويت)</option>
+                  <option value="+974" data-placeholder="XXXXXXXX" data-max="8">🇶🇦 +974 (دولة قطر)</option>
+                  <option value="+973" data-placeholder="3XXXXXXXX" data-max="8">🇧🇭 +973 (مملكة البحرين)</option>
+                  <option value="+968" data-placeholder="9XXXXXXXX" data-max="8">🇴🇲 +968 (سلطنة عمان)</option>
+                  <option value="+964" data-placeholder="7XXXXXXXXX" data-max="10">🇮🇶 +964 (جمهورية العراق)</option>
+                  <option value="+961" data-placeholder="XXXXXXXX" data-max="8">🇱🇧 +961 (الجمهورية اللبنانية)</option>
+                  <option value="+963" data-placeholder="9XXXXXXXX" data-max="9">🇸🇾 +963 (الجمهورية العربية السورية)</option>
+                  <option value="+970" data-placeholder="5XXXXXXXX" data-max="9">🇵🇸 +970 (دولة فلسطين)</option>
+                  <option value="+249" data-placeholder="9XXXXXXXX" data-max="9">🇸🇩 +249 (جمهورية السودان)</option>
+                  <option value="+212" data-placeholder="6XXXXXXXX" data-max="9">🇲🇦 +212 (المملكة المغربية)</option>
+                  <option value="+213" data-placeholder="5XXXXXXXX" data-max="9">🇩🇿 +213 (الجمهورية الجزائرية)</option>
+                  <option value="+216" data-placeholder="XXXXXXXX" data-max="8">🇹🇳 +216 (الجمهورية التونسية)</option>
+                  <option value="+218" data-placeholder="9XXXXXXXX" data-max="9">🇱🇾 +218 (دولة ليبيا)</option>
+                  <option value="+967" data-placeholder="7XXXXXXXX" data-max="9">🇾🇪 +967 (الجمهورية اليمنية)</option>
+                  <option value="+91" data-placeholder="9XXXXXXXXX" data-max="10">🇮🇳 +91 (جمهورية الهند)</option>
+                  <option value="+92" data-placeholder="3XXXXXXXXX" data-max="10">🇵🇰 +92 (جمهورية باكستان الإسلامية)</option>
+                  <option value="+62" data-placeholder="8XXXXXXXXX" data-max="11">🇮🇩 +62 (جمهورية إندونيسيا)</option>
+                  <option value="+880" data-placeholder="1XXXXXXXXX" data-max="10">🇧🇩 +880 (جمهورية بنغلاديش الشعبية)</option>
+                  <option value="+98" data-placeholder="9XXXXXXXXX" data-max="10">🇮🇷 +98 (جمهورية إيران الإسلامية)</option>
+                  <option value="+90" data-placeholder="5XXXXXXXXX" data-max="10">🇹🇷 +90 (الجمهورية التركية)</option>
+                  <option value="+60" data-placeholder="12XXXXXXX" data-max="10">🇲🇾 +60 (ماليزيا)</option>
+                  <option value="+234" data-placeholder="80XXXXXXXX" data-max="10">🇳🇬 +234 (جمهورية نيجيريا الاتحادية)</option>
+                  <option value="+1" data-placeholder="XXXXXXXXXX" data-max="10">🇺🇸 +1 (ولايات المتحدة الأمريكية)</option>
+                  <option value="+44" data-placeholder="7XXXXXXXXX" data-max="10">🇬🇧 +44 (المملكة المتحدة)</option>
+                  <option value="+33" data-placeholder="6XXXXXXXXX" data-max="9">🇫🇷 +33 (الجمهورية الفرنسية)</option>
+                  <option value="+49" data-placeholder="15XXXXXXXX" data-max="11">🇩🇪 +49 (جمهورية ألمانيا الاتحادية)</option>
+                  <option value="+86" data-placeholder="130XXXXXXXX" data-max="11">🇨🇳 +86 (جمهورية الصين الشعبية)</option>
+                  <option value="+81" data-placeholder="90XXXXXXXX" data-max="10">🇯🇵 +81 (اليابان)</option>
+                  <option value="+7" data-placeholder="9XXXXXXXXX" data-max="10">🇷🇺 +7 (روسيا الاتحادية)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-base font-extrabold text-slate-800 mb-2">رقم الجوال / WhatsApp</label>
+                <input type="tel" id="guestPhone" required placeholder="5XXXXXXXX" dir="ltr"
+                       class="w-full px-5 py-3.5 rounded-xl border-2 border-slate-200 focus:outline-none focus:border-primary text-base font-bold text-slate-900 bg-white transition text-right shadow-sm">
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-base font-extrabold text-slate-800 mb-2">طريقة الإيداع والتسليم المفضلة</label>
+              <select id="serviceType" required class="w-full px-4 py-3.5 rounded-xl border-2 border-slate-200 focus:outline-none focus:border-primary text-sm sm:text-base font-bold text-slate-900 bg-white transition shadow-sm cursor-pointer" onchange="updateTrackingText()">
+                <option value="إيداع واستلام شخصي (عبر الخزانات الذكية الذاتية)">إيداع واستلام شخصي (عبر الخزانات الذكية الذاتية)</option>
+                <option value="استلام وتسليم عن طريق الموظف المباشر">استلام وتسليم عن طريق الموظف المباشر</option>
+              </select>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+              <div>
+                <label class="block text-base font-extrabold text-slate-800 mb-2">نقطة وموقع الخزانات (اللوكر)</label>
+                <select id="depositLocation" required class="w-full px-4 py-3.5 rounded-xl border-2 border-slate-200 focus:outline-none focus:border-primary text-sm sm:text-base font-bold text-slate-900 bg-white transition shadow-sm cursor-pointer">
+                  <option value="نقطة 1: محيط الحرم (ساحة أجياد)">نقطة 1: محيط الحرم (ساحة أجياد)</option>
+                  <option value="نقطة 2: محطة قطار الحرمين - مكة">نقطة 2: محطة قطار الحرمين - مكة</option>
+                  <option value="نقطة 3: المشاعر المقدسة (منى)">نقطة 3: المشاعر المقدسة (منى)</option>
+                  <option value="نقطة 4: محطة قطار المشاعر">نقطة 4: محطة قطار المشاعر</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-base font-extrabold text-slate-800 mb-2">عدد الحقائب / المقتنيات</label>
+                <select id="baggageCount" required class="w-full px-4 py-3.5 rounded-xl border-2 border-slate-200 focus:outline-none focus:border-primary text-sm sm:text-base font-bold text-slate-900 bg-white transition shadow-sm cursor-pointer">
+                  <option value="1">1 حقيبة</option>
+                  <option value="2">2 حقيبتان</option>
+                  <option value="3">3 حقائب فأكثر</option>
+                </select>
+              </div>
+            </div>
+
+            <button type="submit" id="submitDepositBtn" class="w-full py-4 rounded-xl gold-gradient text-white font-black text-base shadow-lg hover:opacity-95 transition transform mt-3 flex items-center justify-center gap-2">
+              <i class="fa-solid fa-key text-xl"></i>
+              تأكيد الإيداع واستخراج رمز فتح الخزانة
+            </button>
+          </form>
+        </div>
+
+        <div class="lg:col-span-5 space-y-4">
+          <div id="ticketCard" class="bg-white rounded-3xl p-8 border-2 border-dashed border-gold/50 shadow-xl relative overflow-hidden">
+            <div class="text-center pb-6 border-b border-slate-100">
+              <span class="px-4 py-1.5 bg-gold/10 text-gold text-sm font-black rounded-full mb-2 inline-block">وديعة ضيف الرقمية</span>
+              <h4 class="text-2xl font-black text-primary">بطاقة أمانة معتمدة</h4>
+            </div>
+
+            <div class="py-6 flex flex-col items-center justify-center text-center">
+              <div class="bg-sand border-2 border-gold/40 px-6 py-3 rounded-xl w-full">
+                <span class="text-xs font-black text-slate-500 block">رمز فتح الخزانة الرقمي (Locker Code):</span>
+                <p id="ticketCodeText" class="font-mono font-black text-primary text-3xl tracking-widest mt-1">------</p>
+              </div>
+            </div>
+
+            <div class="bg-sand rounded-2xl p-5 text-sm sm:text-base space-y-3 font-bold">
+              <div class="flex justify-between">
+                <span class="text-slate-600 font-bold">اسم الضيف:</span>
+                <span id="ticketGuestName" class="text-primary font-extrabold">---</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-600 font-bold">موقع الحفظ:</span>
+                <span id="ticketLocation" class="text-primary">---</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-600 font-bold">طريقة الخدمة:</span>
+                <span id="ticketServiceType" class="text-primary">---</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-600 font-bold">عدد الأمتعة:</span>
+                <span id="ticketBags" class="text-primary">---</span>
+              </div>
+              <div class="flex justify-between items-center pt-2.5 border-t border-slate-200">
+                <span class="text-slate-600 font-bold">حالة الأمانة:</span>
+                <span id="ticketStatusBadge" class="px-3 py-1 bg-amber-100 text-amber-800 rounded-full font-black text-xs sm:text-sm">بانتظار تسجيل الدخول</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <section id="tracking-section" class="py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center mb-12">
+      <h2 class="text-3xl font-black text-primary">متابعة مسار الأمانة</h2>
+      <p class="text-slate-600 text-base mt-2 font-bold">شريط تفاعلي يتحدث تلقائياً حسب حالة الإيداع</p>
+    </div>
+
+    <div class="bg-white rounded-3xl p-8 shadow-lg border border-slate-100 overflow-x-auto">
+      <div class="grid grid-cols-5 text-center relative min-w-[700px]">
+        <div class="absolute top-1/2 left-1/10 right-1/10 h-1.5 bg-slate-200 -translate-y-4 z-0"></div>
+        <div id="progressBar" class="absolute top-1/2 right-1/10 h-1.5 bg-gold -translate-y-4 z-0 transition-all duration-500 w-0"></div>
+
+        <div class="relative z-10 flex flex-col items-center">
+          <div id="step0Dot" class="w-14 h-14 rounded-full bg-slate-200 text-slate-500 flex items-center justify-center text-xl font-bold"><i class="fa-solid fa-file-signature"></i></div>
+          <span class="text-sm font-black mt-3 text-slate-800">تقديم الطلب</span>
+          <span class="text-[11px] text-slate-500 font-bold mt-1">إصدار الرمز</span>
+        </div>
+
+        <div class="relative z-10 flex flex-col items-center">
+          <div id="step1Dot" class="w-14 h-14 rounded-full bg-slate-200 text-slate-500 flex items-center justify-center text-xl font-bold"><i id="step1Icon" class="fa-solid fa-box-archive"></i></div>
+          <span id="step1MainText" class="text-sm font-black mt-3 text-slate-800">وضع باللوكر</span>
+          <span id="step1SubText" class="text-[11px] text-slate-500 font-bold mt-1">في الخزانة الذكية</span>
+        </div>
+
+        <div class="relative z-10 flex flex-col items-center">
+          <div id="step2Dot" class="w-14 h-14 rounded-full bg-slate-200 text-slate-500 flex items-center justify-center text-xl font-bold"><i id="step2Icon" class="fa-solid fa-shield-halved"></i></div>
+          <span id="step2MainText" class="text-sm font-black mt-3 text-slate-800">محفوظة بالخزانة</span>
+          <span id="step2SubText" class="text-[11px] text-slate-500 font-bold mt-1">تحت الحراسة</span>
+        </div>
+
+        <div class="relative z-10 flex flex-col items-center">
+          <div id="step3Dot" class="w-14 h-14 rounded-full bg-slate-200 text-slate-500 flex items-center justify-center text-xl font-bold"><i id="step3Icon" class="fa-solid fa-key"></i></div>
+          <span id="step3MainText" class="text-sm font-black mt-3 text-slate-800">جاهزة للفتح</span>
+          <span id="step3SubText" class="text-[11px] text-slate-500 font-bold mt-1">افتح بالرمز</span>
+        </div>
+
+        <div class="relative z-10 flex flex-col items-center">
+          <div id="step4Dot" class="w-14 h-14 rounded-full bg-slate-200 text-slate-500 flex items-center justify-center text-xl font-bold"><i id="step4Icon" class="fa-solid fa-circle-check"></i></div>
+          <span id="step4MainText" class="text-sm font-black mt-3 text-slate-800">تسليم نهائي</span>
+          <span id="step4SubText" class="text-[11px] text-slate-500 font-bold mt-1">اكتملت الأمانة</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="mt-auto bg-primary text-white py-10 border-t border-gold/30">
+    <div class="max-w-7xl mx-auto px-4 text-center space-y-4">
+      <div class="flex items-center justify-center gap-2 text-gold text-2xl font-black">
+        <i class="fa-solid fa-kaaba"></i>
+        <span>مشروع وديعة ضيف</span>
+      </div>
+      <p class="text-sm text-slate-300 max-w-lg mx-auto leading-relaxed font-bold">
+        منصة رقمية لحفظ أمتعة ومقتنيات ضيوف الرحمن مؤقتاً بأمان وسهولة | الكلية التقنية الرقمية للبنات بجدة
+      </p>
+      <div class="text-xs text-slate-400 pt-4 border-t border-white/10 font-bold">
+        جميع الحقوق محفوظة ©️ 2026 - تطوير فريق العمل
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    function filterCountries() {
+      const query = document.getElementById("countrySearch").value.toLowerCase();
+      const select = document.getElementById("countryCode");
+      const options = select.options;
+      for (let i = 0; i < options.length; i++) {
+        const text = options[i].text.toLowerCase();
+        options[i].style.display = text.includes(query) ? "" : "none";
+      }
+    }
+
+    function updatePhonePlaceholder() {
+      const select = document.getElementById("countryCode");
+      const phoneInput = document.getElementById("guestPhone");
+      const selectedOption = select.options[select.selectedIndex];
+      
+      if (selectedOption) {
+        const placeholder = selectedOption.getAttribute("data-placeholder") || "XXXXXXXX";
+        const maxLen = selectedOption.getAttribute("data-max") || "10";
+        
+        phoneInput.placeholder = placeholder;
+        phoneInput.maxLength = maxLen;
+      }
+    }
+
+    function updateDocValidation() {
+      const docType = document.getElementById("docType").value;
+      const guestIdInput = document.getElementById("guestId");
+      const docLabel = document.getElementById("docNumberLabel");
+
+      if (docType === "جواز السفر") {
+        docLabel.innerText = "رقم جواز السفر (حروف وأرقام)";
+        guestIdInput.maxLength = 20;
+        guestIdInput.placeholder = "أدخل رقم جواز السفر";
+      } else {
+        docLabel.innerText = "رقم " + docType + " (10 أرقام فقط)";
+        guestIdInput.maxLength = 10;
+        guestIdInput.placeholder = "أدخل 10 أرقام فقط";
+      }
+    }
+
+    function updateTrackingText() {
+      const serviceType = document.getElementById("serviceType") ? document.getElementById("serviceType").value : "";
+      
+      const step1Main = document.getElementById("step1MainText");
+      const step1Sub = document.getElementById("step1SubText");
+      const step2Main = document.getElementById("step2MainText");
+      const step2Sub = document.getElementById("step2SubText");
+      const step3Main = document.getElementById("step3MainText");
+      const step3Sub = document.getElementById("step3SubText");
+      const step4Main = document.getElementById("step4MainText");
+      const step4Sub = document.getElementById("step4SubText");
+      const step1Icon = document.getElementById("step1Icon");
+      const step2Icon = document.getElementById("step2Icon");
+      const step3Icon = document.getElementById("step3Icon");
+      const step4Icon = document.getElementById("step4Icon");
+
+      if (serviceType.includes("الموظف")) {
+        if(step1Main) step1Main.innerText = "استلام الموظف";
+        if(step1Sub) step1Sub.innerText = "استلام الحقيبة ميدانياً";
+        if(step1Icon) step1Icon.className = "fa-solid fa-people-carry-box";
+
+        if(step2Main) step2Main.innerText = "جاري التوصيل";
+        if(step2Sub) step2Sub.innerText = "في الطريق للموقع";
+        if(step2Icon) step2Icon.className = "fa-solid fa-truck-fast";
+
+        if(step3Main) step3Main.innerText = "جاهزة للتسليم";
+        if(step3Sub) step3Sub.innerText = "تسليم مباشر للضيف";
+        if(step3Icon) step3Icon.className = "fa-solid fa-bolt";
+
+        if(step4Main) step4Main.innerText = "تسليم نهائي";
+        if(step4Sub) step4Sub.innerText = "تم تسليم الأمتعة للضيف";
+        if(step4Icon) step4Icon.className = "fa-solid fa-circle-check";
+      } else {
+        if(step1Main) step1Main.innerText = "وضع باللوكر";
+        if(step1Sub) step1Sub.innerText = "في الخزانة الذكية";
+        if(step1Icon) step1Icon.className = "fa-solid fa-box-archive";
+
+        if(step2Main) step2Main.innerText = "محفوظة بالخزانة";
+        if(step2Sub) step2Sub.innerText = "تحت الحراسة والمتابعة";
+        if(step2Icon) step2Icon.className = "fa-solid fa-shield-halved";
+
+        if(step3Main) step3Main.innerText = "جاهزة للفتح";
+        if(step3Sub) step3Sub.innerText = "افتح بالرمز الرقمي";
+        if(step3Icon) step3Icon.className = "fa-solid fa-key";
+
+        if(step4Main) step4Main.innerText = "إغلاق الخزانة";
+        if(step4Sub) step4Sub.innerText = "تم استلام الأمتعة وإغلاقها";
+        if(step4Icon) step4Icon.className = "fa-solid fa-door-closed";
+      }
+    }
+
+    function setTrackingStep(stepIndex) {
+      const steps = ['step0Dot', 'step1Dot', 'step2Dot', 'step3Dot', 'step4Dot'];
+      const widths = ['0%', '25%', '50%', '75%', '100%'];
+      const progressBar = document.getElementById('progressBar');
+      if (progressBar) progressBar.style.width = widths[stepIndex];
+
+      for (let i = 0; i <= stepIndex; i++) {
+        const dot = document.getElementById(steps[i]);
+        if(dot) {
+          dot.className = "w-14 h-14 rounded-full gold-gradient text-white flex items-center justify-center text-xl font-bold shadow-md";
+          dot.innerHTML = '<i class="fa-solid fa-check"></i>';
+        }
+      }
+    }
+
+    function loadUserBookingToMain(userBooking) {
+      if (!userBooking) return;
+
+      if (document.getElementById("guestName")) {
+        document.getElementById("guestName").value = userBooking.guestName || "";
+        document.getElementById("guestName").disabled = true;
+      }
+      if (document.getElementById("docType")) {
+        document.getElementById("docType").value = userBooking.docType || "الهوية الوطنية";
+        document.getElementById("docType").disabled = true;
+        updateDocValidation();
+      }
+      if (document.getElementById("guestId")) {
+        document.getElementById("guestId").value = userBooking.guestId || "";
+        document.getElementById("guestId").disabled = true;
+      }
+
+      if (userBooking.guestPhone) {
+        const phoneParts = userBooking.guestPhone.trim().split(' ');
+        if (phoneParts.length > 1) {
+          document.getElementById("countryCode").value = phoneParts[0];
+          document.getElementById("guestPhone").value = phoneParts.slice(1).join(' ');
+        } else {
+          document.getElementById("guestPhone").value = userBooking.guestPhone;
+        }
+        document.getElementById("countryCode").disabled = true;
+        document.getElementById("guestPhone").disabled = true;
+      }
+
+      if (document.getElementById("serviceType")) {
+        document.getElementById("serviceType").value = userBooking.serviceType || "";
+        document.getElementById("serviceType").disabled = true;
+      }
+      if (document.getElementById("depositLocation")) {
+        document.getElementById("depositLocation").value = userBooking.location || "";
+        document.getElementById("depositLocation").disabled = true;
+      }
+      if (document.getElementById("baggageCount")) {
+        document.getElementById("baggageCount").value = userBooking.baggageCount || "1";
+        document.getElementById("baggageCount").disabled = true;
+      }
+
+      const submitBtn = document.getElementById("submitDepositBtn");
+      if (submitBtn) submitBtn.style.display = "none";
+
+      const alertBox = document.getElementById("bookingAlertContainer");
+      if (alertBox) {
+        alertBox.innerHTML = `
+          <div class="p-4 mb-6 rounded-2xl bg-teal-50 border border-teal-200 text-teal-900 text-sm font-bold flex items-center gap-3 shadow-sm">
+            <i class="fa-solid fa-lock text-gold text-lg"></i>
+            <div>
+              <p class="font-black">أنت مسجل دخول حالياً</p>
+              <p class="text-xs text-teal-700 mt-0.5">بيانات أمانتك مسجلة ومثبتة بحسابك ولا يمكن تعديلها من هذه الصفحة. يمكنك متابعة حالتها مباشرة عبر أسفل الصفحة أو من لوحة التتبع.</p>
+            </div>
+          </div>
+        `;
+      }
+
+      document.getElementById("ticketGuestName").innerText = userBooking.guestName || "---";
+      document.getElementById("ticketLocation").innerText = userBooking.location || "---";
+      document.getElementById("ticketServiceType").innerText = userBooking.serviceType || "---";
+      document.getElementById("ticketBags").innerText = (userBooking.baggageCount || "1") + " أمتعة";
+      document.getElementById("ticketCodeText").innerText = userBooking.code || "------";
+
+      updateTrackingText();
+
+      let currentStatus = userBooking.status || "تقديم الطلب";
+      currentStatus = currentStatus.replace(/^\d+\.\s*/, '');
+
+      const badge = document.getElementById("ticketStatusBadge");
+
+      if (currentStatus.includes("تسليم الأمتعة للضيف بنجاح") || currentStatus.includes("إغلاق الخزانة")) {
+        badge.innerHTML = '<i class="fa-solid fa-circle-check ml-1"></i> ' + currentStatus;
+        badge.className = "px-3 py-1 bg-emerald-100 text-emerald-800 rounded-full font-black text-xs sm:text-sm";
+        setTrackingStep(4);
+      } else if (currentStatus.includes("جاهزة للتسليم") || currentStatus.includes("جاهزة لفتح الخزانة")) {
+        badge.innerHTML = '<i class="fa-solid fa-key ml-1"></i> ' + currentStatus;
+        badge.className = "px-3 py-1 bg-teal-100 text-teal-800 rounded-full font-black text-xs sm:text-sm";
+        setTrackingStep(3);
+      } else if (currentStatus.includes("جاري التوصيل") || currentStatus.includes("الأمانة محفوظة")) {
+        badge.innerHTML = '<i class="fa-solid fa-truck-fast ml-1"></i> ' + currentStatus;
+        badge.className = "px-3 py-1 bg-amber-100 text-amber-800 rounded-full font-black text-xs sm:text-sm";
+        setTrackingStep(2);
+      } else if (currentStatus.includes("استلام الحقيبة") || currentStatus.includes("إيداع الحقيبة")) {
+        badge.innerHTML = '<i class="fa-solid fa-box-archive ml-1"></i> ' + currentStatus;
+        badge.className = "px-3 py-1 bg-blue-100 text-blue-800 rounded-full font-black text-xs sm:text-sm";
+        setTrackingStep(1);
+      } else {
+        badge.innerHTML = '<i class="fa-solid fa-file-signature ml-1"></i> ' + currentStatus;
+        badge.className = "px-3 py-1 bg-slate-200 text-slate-700 rounded-full font-black text-xs sm:text-sm";
+        setTrackingStep(0);
+      }
+    }
+
+    function resetTicketCard() {
+      document.getElementById("ticketGuestName").innerText = "---";
+      document.getElementById("ticketLocation").innerText = "---";
+      document.getElementById("ticketServiceType").innerText = "---";
+      document.getElementById("ticketBags").innerText = "---";
+      document.getElementById("ticketCodeText").innerText = "------";
+    }
+
+    async function handleDeposit(event) {
+      event.preventDefault();
+      
+      const countryCode = document.getElementById("countryCode").value;
+      const phoneInput = document.getElementById("guestPhone");
+      const phoneVal = phoneInput.value.trim();
+
+      if (countryCode === "+966" && phoneVal.startsWith("0")) {
+        phoneInput.style.borderColor = "#ef4444";
+        alert("عذراً، رقم الجوال السعودي يجب ألا يبدأ بالرقم (0). يرجى البدء برقم 5 مباشرة.");
+        phoneInput.focus();
+        return;
+      } else {
+        phoneInput.style.borderColor = "#cbd5e1";
+      }
+
+      const guestNameVal = document.getElementById("guestName").value.trim();
+      const docTypeVal = document.getElementById("docType").value;
+      const fullPhoneVal = countryCode + " " + phoneVal;
+      const idVal = document.getElementById("guestId").value;
+
+      let registeredUsers = JSON.parse(localStorage.getItem("wadeea_users") || "[]");
+      if (!registeredUsers.some(u => u.name === guestNameVal && u.phone === fullPhoneVal)) {
+        registeredUsers.push({ name: guestNameVal, phone: fullPhoneVal });
+        localStorage.setItem("wadeea_users", JSON.stringify(registeredUsers));
+      }
+
+      let bookings = JSON.parse(localStorage.getItem("wadeea_bookings") || "[]");
+      let existingBooking = bookings.find(b => b.guestName.trim() === guestNameVal.trim());
+      const assignedCode = existingBooking ? existingBooking.code : "WD-" + Math.floor(100000 + Math.random() * 900000);
+
+      const newBooking = {
+        code: assignedCode,
+        guestName: guestNameVal,
+        docType: docTypeVal,
+        guestPhone: fullPhoneVal,
+        guestId: idVal,
+        serviceType: document.getElementById("serviceType").value,
+        location: document.getElementById("depositLocation").value,
+        baggageCount: document.getElementById("baggageCount").value,
+        status: "تقديم الطلب",
+        updatedBy: "النظام (إنشاء الحجز)",
+        updateTimestamp: new Date().toLocaleDateString('en-CA') + ' ' + new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
+        date: new Date().toLocaleDateString('ar-SA')
+      };
+
+      localStorage.setItem("currentUser", guestNameVal);
+      bookings = bookings.filter(b => !(b.guestName.trim() === guestNameVal.trim() && b.code === assignedCode));
+      bookings.unshift(newBooking);
+      localStorage.setItem("wadeea_bookings", JSON.stringify(bookings));
+
+      let cloudData = new FormData();
+      cloudData.append('ticket_code', assignedCode);
+      cloudData.append('guest_name', guestNameVal);
+      cloudData.append('guest_phone', fullPhoneVal);
+      cloudData.append('guest_id_number', idVal);
+      cloudData.append('doc_type', docTypeVal);
+      cloudData.append('service_type', document.getElementById("serviceType").value);
+      cloudData.append('deposit_location', document.getElementById("depositLocation").value);
+      cloudData.append('baggage_count', document.getElementById("baggageCount").value);
+      cloudData.append('status_text', "تقديم الطلب");
+
+      try {
+        const response = await fetch(`${API_BASE_URL}/save_deposit.php`, {
+          method: 'POST',
+          credentials: 'include',
+          body: cloudData
+        });
+        const data = await response.text();
+        console.log("تم الحفظ في قاعدة بيانات رفا السحابية بنجاح!", data);
+      } catch (error) {
+        console.error('خطأ في الربط السحابي:', error);
+      }
+
+      alert("تم تأكيد إيداع الأمانة بنجاح! رمز الفتح الخاص بك هو: " + assignedCode);
+      window.location.reload();
+    }
+  </script>
+</body>
+</html>

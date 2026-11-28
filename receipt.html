@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>بطاقة إيداع الأمانة الرقمية | وديعة ضيف</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { cairo: ['Cairo', 'sans-serif'] },
+          colors: { primary: '#0B2523', secondary: '#134E48', gold: '#D4AF37', goldLight: '#F3E5AB', sand: '#FAF8F5' }
+        }
+      }
+    }
+  </script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    body { font-family: 'Cairo', sans-serif; background-color: #FAF8F5; }
+    .gold-gradient { background: linear-gradient(135deg, #D4AF37 0%, #AA7C11 100%); }
+    .emerald-gradient { background: linear-gradient(135deg, #0B2523 0%, #164E48 100%); }
+
+    .goog-te-combo { padding: 4px 8px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 12px; font-family: 'Cairo', sans-serif; background: #fff; color: #0f172a; outline: none; cursor: pointer; }
+    .goog-te-gadget { font-size: 0px !important; }
+    .goog-te-gadget span { display: none; }
+    .goog-logo-link { display: none !important; }
+    #google_translate_element { display: inline-block; }
+  </style>
+
+  <script type="text/javascript">
+    function googleTranslateElementInit() {
+      new google.translate.TranslateElement({
+        pageLanguage: 'ar',
+        includedLanguages: 'ar,en,ur,id,fr,tr,bn,fa,zh-CN',
+        layout: google.translate.TranslateElement.InlineLayout.SIMPLE,
+        autoDisplay: false
+      }, 'google_translate_element');
+    }
+  </script>
+  <script type="text/javascript" src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+</head>
+<body class="text-slate-800 antialiased flex flex-col min-h-screen justify-between p-4 sm:p-6">
+
+  <header class="max-w-2xl mx-auto w-full flex items-center justify-between mb-6">
+    <a href="dashboard.html" class="px-4 py-2 rounded-xl bg-white text-primary border border-gold/30 shadow-sm font-black text-xs sm:text-sm hover:bg-slate-50 transition flex items-center gap-2">
+      <i class="fa-solid fa-arrow-right"></i>
+      العودة للوحة التتبع
+    </a>
+
+    <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-white border border-slate-200 text-slate-800 text-xs font-extrabold shadow-sm">
+      <i class="fa-solid fa-globe text-gold text-sm"></i>
+      <div id="google_translate_element"></div>
+    </div>
+  </header>
+
+  <main class="max-w-xl mx-auto w-full">
+    <div class="bg-white rounded-3xl shadow-2xl border-2 border-gold/40 overflow-hidden relative" id="pdfContent">
+      
+      <div class="emerald-gradient text-white p-6 text-center relative">
+        <div class="absolute top-4 left-4 w-12 h-12 rounded-2xl bg-white/10 border border-gold/30 flex items-center justify-center shadow">
+          <i class="fa-solid fa-file-shield text-gold text-xl"></i>
+        </div>
+        <span class="px-4 py-1 bg-gold/20 text-goldLight border border-gold/40 rounded-full text-xs font-black inline-block mb-2">بطاقة أمانة رسمية معتمدة</span>
+        <h1 class="text-2xl font-black text-white">إيصال إيداع ومقتنيات ضيف الرحمن</h1>
+        <p class="text-xs text-slate-200 font-bold mt-1">منصة وديعة ضيف الرقمية • مكة المكرمة والمشاعر المقدسة</p>
+      </div>
+
+      <div class="p-8 space-y-6">
+        <div class="bg-sand border-2 border-gold/30 rounded-2xl p-4 text-center">
+          <!-- تم تعديل خط هذه الجملة خصيصاً لمنع أي تقطيع أثناء الطباعة أو العرض -->
+          <span class="text-xs block mb-1 text-slate-600" style="font-family: 'Cairo', sans-serif !important; font-weight: 800 !important; letter-spacing: 0px; word-spacing: 1px;">رمز فتح الخزانة / رقم الحجز الفريد</span>
+          <p id="recCode" class="font-mono font-black text-primary text-3xl" style="letter-spacing: 2px;">------</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm font-bold border-b border-slate-100 pb-6">
+          <div class="space-y-1">
+            <span class="text-slate-400 text-xs block">اسم ضيف الرحمن الكريم</span>
+            <p id="recName" class="text-primary font-black text-base">---</p>
+          </div>
+          <div class="space-y-1">
+            <span class="text-slate-400 text-xs block">عدد الأمتعة والمقتنيات</span>
+            <p id="recBags" class="text-primary font-black text-base">---</p>
+          </div>
+          <div class="space-y-1">
+            <span class="text-slate-400 text-xs block">موقع ونقطة الحفظ (اللوكر)</span>
+            <p id="recLocation" class="text-primary font-black text-base">---</p>
+          </div>
+          <div class="space-y-1">
+            <span class="text-slate-400 text-xs block">طريقة الإيداع والتسليم</span>
+            <p id="recService" class="text-primary font-black text-base">---</p>
+          </div>
+        </div>
+
+        <div class="bg-emerald-50 border-r-4 border-emerald-800 p-4 rounded-xl text-xs font-extrabold text-emerald-900 leading-relaxed">
+          <i class="fa-solid fa-shield-halved ml-1 text-gold"></i>
+          هذه البطاقة وثيقة رسمية معتمدة لفتح الخزانات أو استلام الأمتعة. يرجى الاحتفاظ برقم الحجز وعدم مشاركته مع أي شخص حفاظاً على أمان مقتنياتك.
+        </div>
+      </div>
+
+      <div class="bg-slate-50 px-8 py-5 border-t border-slate-100 flex flex-col sm:flex-row gap-3">
+        <button onclick="downloadPDF()" class="flex-1 py-3.5 rounded-xl gold-gradient text-white font-black text-sm shadow-lg hover:opacity-95 transition flex items-center justify-center gap-2">
+          <i class="fa-solid fa-cloud-arrow-down"></i>
+          تحميل بطاقة الحجز الرسمية (PDF)
+        </button>
+        <button onclick="window.location.href='dashboard.html'" class="px-6 py-3.5 rounded-xl bg-slate-200 text-slate-700 font-bold text-sm hover:bg-slate-300 transition">
+          إغلاق
+        </button>
+      </div>
+
+    </div>
+  </main>
+
+  <footer class="text-center text-xs text-slate-400 font-bold py-6">
+    مشروع وديعة ضيف الرقمية ©️ 2026
+  </footer>
+
+  <script>
+    window.onload = function() {
+      const currentUser = localStorage.getItem("currentUser");
+      
+      if (!currentUser) {
+        alert("تنبيه أمني: يجب تسجيل الدخول أولاً للوصول إلى تفاصيل الإيصال والبطاقة الرقمية.");
+        window.location.href = "login.html";
+        return;
+      }
+
+      const bookings = JSON.parse(localStorage.getItem("wadeea_bookings") || "[]");
+      let data = bookings.find(b => b.guestName.trim() === currentUser.trim());
+
+      if (!data) {
+        alert("عذراً، لا توجد أمانات أو حجوزات نشطة مسجلة باسمك حالياً.");
+        window.location.href = "dashboard.html";
+        return;
+      }
+
+      document.getElementById("recCode").innerText = data.code || "WD-000000";
+      document.getElementById("recName").innerText = data.guestName || currentUser;
+      document.getElementById("recBags").innerText = (data.baggageCount || "1") + " أمتعة محمية";
+      document.getElementById("recLocation").innerText = data.location || "محيط الحرم المكي";
+      document.getElementById("recService").innerText = data.serviceType || "إيداع واستلام شخصي";
+    };
+
+    function downloadPDF() {
+      const element = document.getElementById('pdfContent');
+      const options = {
+        margin:       10,
+        filename:     'Wadeea_Official_Receipt.pdf',
+        image:        { type: 'jpeg', quality: 0.98 },
+        html2canvas:  { scale: 2, useCORS: true, letterRendering: true, windowWidth: document.documentElement.offsetWidth },
+        jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
+      };
+      html2pdf().from(element).set(options).save();
+    }
+  </script>
+</body>
+</html>

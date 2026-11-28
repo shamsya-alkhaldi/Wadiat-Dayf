@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>تسجيل الدخول | وديعة ضيف</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { cairo: ['Cairo', 'sans-serif'] },
+          colors: { primary: '#0B2523', secondary: '#134E48', gold: '#D4AF37', goldLight: '#F3E5AB', sand: '#FAF8F5' }
+        }
+      }
+    }
+  </script>
+  
+  <style>
+    body { font-family: 'Cairo', sans-serif !important; background-color: #FAF8F5; }
+    .gold-gradient { background: linear-gradient(135deg, #D4AF37 0%, #AA7C11 100%); }
+    .emerald-gradient { background: linear-gradient(135deg, #0B2523 0%, #164E48 100%); }
+    input, select { font-family: 'Cairo', sans-serif !important; font-weight: 700 !important; color: #0f172a !important; }
+    input::placeholder { font-weight: 600 !important; color: #64748b !important; font-size: 14px !important; }
+    
+    .goog-te-combo { padding: 4px 8px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 12px; font-family: 'Cairo', sans-serif; background: #fff; color: #0f172a; outline: none; cursor: pointer; }
+    .goog-te-gadget { font-size: 0px !important; }
+    .goog-te-gadget span { display: none; }
+    .goog-logo-link { display: none !important; }
+    #google_translate_element { display: inline-block; }
+  </style>
+
+  <script type="text/javascript">
+    function googleTranslateElementInit() {
+      new google.translate.TranslateElement({
+        pageLanguage: 'ar',
+        includedLanguages: 'ar,en,ur,id,fr,tr,bn,fa,zh-CN',
+        layout: google.translate.TranslateElement.InlineLayout.SIMPLE,
+        autoDisplay: false
+      }, 'google_translate_element');
+    }
+  </script>
+  <script type="text/javascript" src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+</head>
+<body class="flex flex-col min-h-screen p-4 justify-center items-center relative font-cairo">
+
+  <div class="absolute top-6 left-6 flex items-center gap-3">
+    <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-white border border-slate-200 text-slate-800 text-xs font-extrabold shadow-sm">
+      <i class="fa-solid fa-globe text-gold text-sm"></i>
+      <div id="google_translate_element"></div>
+    </div>
+    
+    <a href="index.html" class="px-5 py-2.5 rounded-xl bg-white text-primary border border-gold/30 shadow-md font-extrabold text-sm hover:bg-slate-50 transition flex items-center gap-2">
+      <i class="fa-solid fa-arrow-right"></i>
+      العودة للصفحة الرئيسية
+    </a>
+  </div>
+
+  <div class="max-w-md w-full bg-white rounded-3xl p-8 shadow-2xl border border-teal-900/10 mt-16">
+    <div class="text-center mb-6">
+      <div class="w-16 h-16 rounded-2xl emerald-gradient flex items-center justify-center text-gold text-3xl mx-auto mb-3 shadow-md border border-gold/40">
+        <i class="fa-solid fa-user-check"></i>
+      </div>
+      <h2 class="text-3xl font-black text-primary tracking-tight">مرحباً بك</h2>
+      <p id="subTitleText" class="text-base font-extrabold text-slate-700 mt-2 leading-relaxed">سجل دخولك باسمك ورقم جوالك المسجل لمتابعة أماناتك</p>
+    </div>
+
+    <div class="flex bg-slate-100 p-1.5 rounded-2xl mb-6 shadow-inner">
+      <button onclick="switchTab('login')" id="loginTabBtn" class="flex-1 py-3 rounded-xl font-black text-sm transition bg-white text-primary shadow-sm">تسجيل الدخول</button>
+      <button onclick="switchTab('register')" id="registerTabBtn" class="flex-1 py-3 rounded-xl font-black text-sm transition text-slate-700">حساب جديد</button>
+    </div>
+
+    <form id="authForm" onsubmit="handleAuth(event)" class="space-y-4">
+      <div>
+        <label id="nameLabel" class="block font-black text-slate-800 mb-1.5 text-sm">اسم ضيف الرحمن (كامل)</label>
+        <div class="relative">
+          <input type="text" id="authName" required placeholder="ادخل اسمك المسجل مسبقاً" class="w-full p-3.5 pr-11 rounded-xl border-2 border-slate-200 font-bold text-slate-900 focus:border-primary outline-none bg-slate-50/50">
+          <i class="fa-solid fa-user absolute top-4 right-4 text-slate-400"></i>
+        </div>
+      </div>
+
+      <!-- مفتاح الدولة يظهر عند إنشاء حساب جديد فقط -->
+      <div id="countryContainer" class="hidden">
+        <label class="block font-black text-slate-800 mb-1.5 text-sm">مفتاح الدولة (بحث فوري)</label>
+        <input type="text" id="authCountrySearch" placeholder="ابحث عن اسم الدولة..." onkeyup="filterAuthCountries()" class="w-full px-4 py-2 mb-2 rounded-lg border border-slate-300 text-sm font-bold bg-white">
+        <select id="authCountryCode" onchange="updateAuthPhonePlaceholder()" class="w-full p-3.5 rounded-xl border-2 border-slate-200 font-bold text-slate-900 bg-slate-50/50 cursor-pointer" dir="ltr">
+          <option value="+966" data-placeholder="5XXXXXXXX" data-max="9">🇸🇦 +966 (المملكة العربية السعودية)</option>
+          <option value="+971" data-placeholder="5XXXXXXXX" data-max="9">🇦🇪 +971 (الإمارات العربية المتحدة)</option>
+          <option value="+20" data-placeholder="10XXXXXXXX" data-max="10">🇪🇬 +20 (جمهورية مصر العربية)</option>
+          <option value="+962" data-placeholder="7XXXXXXXX" data-max="9">🇯🇴 +962 (المملكة الأردنية الهاشمية)</option>
+          <option value="+965" data-placeholder="XXXXXXXX" data-max="8">🇰🇼 +965 (دولة الكويت)</option>
+          <option value="+974" data-placeholder="XXXXXXXX" data-max="8">🇶🇦 +974 (دولة قطر)</option>
+          <option value="+973" data-placeholder="3XXXXXXXX" data-max="8">🇧🇭 +973 (مملكة البحرين)</option>
+          <option value="+968" data-placeholder="9XXXXXXXX" data-max="8">🇴🇲 +968 (سلطنة عمان)</option>
+          <option value="+964" data-placeholder="7XXXXXXXXX" data-max="10">🇮🇶 +964 (جمهورية العراق)</option>
+          <option value="+961" data-placeholder="XXXXXXXX" data-max="8">🇱🇧 +961 (الجمهورية اللبنانية)</option>
+          <option value="+963" data-placeholder="9XXXXXXXX" data-max="9">🇸🇾 +963 (الجمهورية العربية السورية)</option>
+          <option value="+970" data-placeholder="5XXXXXXXX" data-max="9">🇵🇸 +970 (دولة فلسطين)</option>
+          <option value="+249" data-placeholder="9XXXXXXXX" data-max="9">🇸🇩 +249 (جمهورية السودان)</option>
+          <option value="+212" data-placeholder="6XXXXXXXX" data-max="9">🇲🇦 +212 (المملكة المغربية)</option>
+          <option value="+213" data-placeholder="5XXXXXXXX" data-max="9">🇩🇿 +213 (الجمهورية الجزائرية)</option>
+          <option value="+216" data-placeholder="XXXXXXXX" data-max="8">🇹🇳 +216 (الجمهورية التونسية)</option>
+          <option value="+218" data-placeholder="9XXXXXXXX" data-max="9">🇱🇾 +218 (دولة ليبيا)</option>
+          <option value="+967" data-placeholder="7XXXXXXXX" data-max="9">🇾🇪 +967 (الجمهورية اليمنية)</option>
+          <option value="+91" data-placeholder="9XXXXXXXXX" data-max="10">🇮🇳 +91 (جمهورية الهند)</option>
+          <option value="+92" data-placeholder="3XXXXXXXXX" data-max="10">🇵🇰 +92 (جمهورية باكستان الإسلامية)</option>
+          <option value="+62" data-placeholder="8XXXXXXXXX" data-max="11">🇮🇩 +62 (جمهورية إندونيسيا)</option>
+          <option value="+880" data-placeholder="1XXXXXXXXX" data-max="10">🇧🇩 +880 (جمهورية بنغلاديش الشعبية)</option>
+          <option value="+98" data-placeholder="9XXXXXXXXX" data-max="10">🇮🇷 +98 (جمهورية إيران الإسلامية)</option>
+          <option value="+90" data-placeholder="5XXXXXXXXX" data-max="10">🇹🇷 +90 (الجمهورية التركية)</option>
+          <option value="+60" data-placeholder="12XXXXXXX" data-max="10">🇲🇾 +60 (ماليزيا)</option>
+          <option value="+234" data-placeholder="80XXXXXXXX" data-max="10">🇳🇬 +234 (جمهورية نيجيريا الاتحادية)</option>
+          <option value="+1" data-placeholder="XXXXXXXXXX" data-max="10">🇺🇸 +1 (ولايات المتحدة الأمريكية)</option>
+          <option value="+44" data-placeholder="7XXXXXXXXX" data-max="10">🇬🇧 +44 (المملكة المتحدة)</option>
+          <option value="+33" data-placeholder="6XXXXXXXXX" data-max="9">🇫🇷 +33 (الجمهورية الفرنسية)</option>
+          <option value="+49" data-placeholder="15XXXXXXXX" data-max="11">🇩🇪 +49 (جمهورية ألمانيا الاتحادية)</option>
+          <option value="+86" data-placeholder="130XXXXXXXX" data-max="11">🇨🇳 +86 (جمهورية الصين الشعبية)</option>
+          <option value="+81" data-placeholder="90XXXXXXXX" data-max="10">🇯🇵 +81 (اليابان)</option>
+          <option value="+7" data-placeholder="9XXXXXXXXX" data-max="10">🇷🇺 +7 (روسيا الاتحادية)</option>
+        </select>
+      </div>
+
+      <div>
+        <label class="block font-black text-slate-800 mb-1.5 text-sm">رقم الجوال / واتساب</label>
+        <div class="relative">
+          <input type="tel" id="authPhone" required placeholder="أدخل رقم الجوال المسجل" class="w-full p-3.5 pr-11 rounded-xl border-2 border-slate-200 font-bold text-slate-900 focus:border-primary outline-none bg-slate-50/50 text-right" dir="ltr">
+          <i class="fa-solid fa-phone absolute top-4 right-4 text-slate-400"></i>
+        </div>
+      </div>
+
+      <button type="submit" id="submitBtn" class="w-full py-4 rounded-xl gold-gradient text-white font-black text-base shadow-lg hover:opacity-95 transition mt-4 flex items-center justify-center gap-2">
+        <i class="fa-solid fa-right-to-bracket"></i>
+        الدخول للحساب
+      </button>
+    </form>
+  </div>
+
+  <script>
+    let currentMode = "login";
+
+    function filterAuthCountries() {
+      const query = document.getElementById("authCountrySearch").value.toLowerCase();
+      const select = document.getElementById("authCountryCode");
+      const options = select.options;
+      for (let i = 0; i < options.length; i++) {
+        const text = options[i].text.toLowerCase();
+        options[i].style.display = text.includes(query) ? "" : "none";
+      }
+    }
+
+    function updateAuthPhonePlaceholder() {
+      const phoneInput = document.getElementById("authPhone");
+      if (currentMode === "login") {
+        phoneInput.placeholder = "أدخل رقم الجوال المسجل";
+        phoneInput.removeAttribute("maxLength");
+        return;
+      }
+
+      const select = document.getElementById("authCountryCode");
+      const selectedOption = select.options[select.selectedIndex];
+      if (selectedOption) {
+        const placeholder = selectedOption.getAttribute("data-placeholder") || "XXXXXXXX";
+        const maxLen = selectedOption.getAttribute("data-max") || "10";
+        phoneInput.placeholder = placeholder;
+        phoneInput.maxLength = maxLen;
+      }
+    }
+
+    function switchTab(mode) {
+      currentMode = mode;
+      const loginBtn = document.getElementById("loginTabBtn");
+      const registerBtn = document.getElementById("registerTabBtn");
+      const authName = document.getElementById("authName");
+      const countryContainer = document.getElementById("countryContainer");
+      const subTitleText = document.getElementById("subTitleText");
+      const submitBtn = document.getElementById("submitBtn");
+
+      if (mode === "login") {
+        loginBtn.className = "flex-1 py-3 rounded-xl font-black text-sm transition bg-white text-primary shadow-sm";
+        registerBtn.className = "flex-1 py-3 rounded-xl font-black text-sm transition text-slate-700";
+        authName.placeholder = "ادخل اسمك المسجل مسبقاً";
+        countryContainer.classList.add("hidden");
+        subTitleText.innerText = "سجل دخولك باسمك ورقم جوالك المسجل لمتابعة أماناتك";
+        submitBtn.className = "w-full py-4 rounded-xl gold-gradient text-white font-black text-base shadow-lg hover:opacity-95 transition mt-4 flex items-center justify-center gap-2";
+        submitBtn.innerHTML = '<i class="fa-solid fa-right-to-bracket"></i> الدخول للحساب';
+      } else {
+        registerBtn.className = "flex-1 py-3 rounded-xl font-black text-sm transition bg-white text-primary shadow-sm";
+        loginBtn.className = "flex-1 py-3 rounded-xl font-black text-sm transition text-slate-700";
+        authName.placeholder = "ادخل اسمك الكامل الجديد";
+        countryContainer.classList.remove("hidden");
+        subTitleText.innerText = "أنشئ حساباً جديداً باسمك ورقم جوالك للبدء في إيداع أماناتك";
+        submitBtn.className = "w-full py-4 rounded-xl bg-primary text-white font-black text-base shadow-lg hover:bg-secondary transition mt-4 flex items-center justify-center gap-2";
+        submitBtn.innerHTML = '<i class="fa-solid fa-user-plus"></i> إنشاء حساب جديد';
+      }
+      updateAuthPhonePlaceholder();
+    }
+
+    function handleAuth(event) {
+      event.preventDefault();
+      const name = document.getElementById("authName").value.trim();
+      const phoneInput = document.getElementById("authPhone");
+      const phoneVal = phoneInput.value.trim().replace(/\s+/g, '');
+
+      let registeredUsers = JSON.parse(localStorage.getItem("wadeea_users") || "[]");
+      let bookings = JSON.parse(localStorage.getItem("wadeea_bookings") || "[]");
+
+      if (currentMode === "login") {
+        const foundInUsers = registeredUsers.some(u => {
+          const cleanStoredPhone = u.phone.replace(/\s+/g, '');
+          return u.name.trim() === name && (cleanStoredPhone === phoneVal || cleanStoredPhone.endsWith(phoneVal));
+        });
+
+        const foundInBookings = bookings.some(b => {
+          const cleanStoredPhone = b.guestPhone.trim().replace(/\s+/g, '');
+          return b.guestName.trim() === name && (cleanStoredPhone === phoneVal || cleanStoredPhone.endsWith(phoneVal));
+        });
+
+        if (!foundInUsers && !foundInBookings) {
+          alert("عذراً! البيانات غير صحيحة أو ليس لديك حساب مسجل بهذا الاسم ورقم الجوال. يرجى التأكد من البيانات أو إنشاء حساب جديد.");
+          return;
+        }
+
+        localStorage.setItem("currentUser", name);
+        window.location.href = "dashboard.html";
+      } else {
+        const countryCode = document.getElementById("authCountryCode").value;
+
+        if (countryCode === "+966" && phoneVal.startsWith("0")) {
+          phoneInput.style.borderColor = "#ef4444";
+          alert("عذراً، رقم الجوال السعودي يجب ألا يبدأ بالرقم (0). يرجى البدء برقم 5 مباشرة.");
+          phoneInput.focus();
+          return;
+        } else {
+          phoneInput.style.borderColor = "#cbd5e1";
+        }
+
+        const fullPhone = countryCode + " " + phoneVal;
+
+        const userExists = registeredUsers.some(u => u.name.trim() === name && u.phone.replace(/\s+/g, '') === fullPhone.replace(/\s+/g, '')) || 
+                           bookings.some(b => b.guestName.trim() === name && b.guestPhone.replace(/\s+/g, '') === fullPhone.replace(/\s+/g, ''));
+
+        if (userExists) {
+          alert("هذا الاسم ورقم الجوال مسجلان مسبقاً في النظام! يرجى الانتقال إلى تبويب (تسجيل الدخول).");
+          return;
+        }
+
+        registeredUsers.push({ name: name, phone: fullPhone });
+        localStorage.setItem("wadeea_users", JSON.stringify(registeredUsers));
+
+        localStorage.setItem("currentUser", name);
+        alert("تم إنشاء الحساب بنجاح! سيتم توجيهك الآن لإكمال إيداع أمانتك.");
+        window.location.href = "index.html#booking-section";
+      }
+    }
+  </script>
+</body>
+</html>

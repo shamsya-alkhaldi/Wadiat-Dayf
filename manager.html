@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>لوحة تقارير الإدارة العليا | وديعة ضيف</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { cairo: ['Cairo', 'sans-serif'] },
+          colors: { primary: '#0B2523', secondary: '#134E48', gold: '#D4AF37', sand: '#FAF8F5' }
+        }
+      }
+    }
+  </script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  
+  <style>
+    body { font-family: 'Cairo', sans-serif; background-color: #FAF8F5; }
+    .emerald-gradient { background: linear-gradient(135deg, #0B2523 0%, #164E48 100%); }
+    .gold-gradient { background: linear-gradient(135deg, #D4AF37 0%, #AA7C11 100%); }
+    .goog-te-combo { padding: 4px 8px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 12px; font-family: 'Cairo', sans-serif; background: #fff; color: #0f172a; outline: none; cursor: pointer; }
+    .goog-te-gadget { font-size: 0px !important; }
+    .goog-te-gadget span { display: none; }
+    .goog-logo-link { display: none !important; }
+  </style>
+
+  <script type="text/javascript">
+    function googleTranslateElementInit() {
+      new google.translate.TranslateElement({
+        pageLanguage: 'ar',
+        includedLanguages: 'ar,en,ur,id,fr,tr,bn,fa,zh-CN',
+        layout: google.translate.TranslateElement.InlineLayout.SIMPLE,
+        autoDisplay: false
+      }, 'google_translate_element');
+    }
+  </script>
+  <script type="text/javascript" src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+</head>
+<body class="text-slate-800 antialiased flex flex-col min-h-screen">
+
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-50 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl emerald-gradient flex items-center justify-center text-gold text-xl shadow-md">
+          <i class="fa-solid fa-user-tie"></i>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-black text-primary">لوحة تقارير الإدارة العليا</h1>
+          <p class="text-xs text-slate-500 font-bold">منصة وديعة ضيف</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <div class="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-slate-100 border border-slate-200 text-slate-800 text-xs font-extrabold shadow-sm">
+          <i class="fa-solid fa-globe text-gold text-sm"></i>
+          <div id="google_translate_element"></div>
+        </div>
+
+        <button id="headerAdminBtn" onclick="goToAdminAsManager()" class="hidden px-3 py-2 rounded-xl bg-primary/10 hover:bg-primary/20 text-primary text-xs font-black transition flex items-center gap-1 cursor-pointer">
+          <i class="fa-solid fa-user-gear ml-1"></i> بوابة المسؤولين
+        </button>
+
+        <a href="index.html" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-black transition">
+          <i class="fa-solid fa-house ml-1"></i> الرئيسية
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-grow space-y-6">
+
+    <!-- بوابة دخول الإدارة العليا -->
+    <div id="managerLoginGate" class="max-w-xl mx-auto bg-white rounded-3xl p-8 shadow-xl border border-slate-200 space-y-6 my-10">
+      <div class="text-center space-y-2">
+        <div class="w-20 h-20 rounded-2xl emerald-gradient mx-auto flex items-center justify-center text-gold text-4xl shadow-lg">
+          <i class="fa-solid fa-user-tie"></i>
+        </div>
+        <span class="inline-block px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-900 text-[11px] font-black">
+          بوابة الإدارة العليا
+        </span>
+        <h2 class="text-2xl font-black text-primary">دخول لوحة تقارير الإدارة العليا — وديعة ضيف</h2>
+        <p class="text-xs text-slate-500 font-bold">الرجاء إدخال كلمة المرور المعتمدة للوصول إلى تقارير الإدارة العليا</p>
+      </div>
+
+      <div id="managerLoginNotice" class="hidden p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold text-center"></div>
+
+      <div class="space-y-4 font-bold text-sm">
+        <div>
+          <label class="block text-slate-700 mb-1.5 text-xs">كلمة المرور:</label>
+          <input type="password" id="managerPasswordInput" placeholder="أدخل كلمة المرور الخاصة بالإدارة العليا"
+            onkeypress="if(event.key === 'Enter') loginManager()"
+            class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:outline-none focus:border-primary bg-slate-50 text-slate-800">
+        </div>
+
+        <button onclick="loginManager()"
+          class="w-full py-3.5 rounded-xl gold-gradient text-white font-black text-base shadow-md hover:opacity-95 transition flex items-center justify-center gap-2 cursor-pointer">
+          <i class="fa-solid fa-right-to-bracket"></i>
+          دخول لوحة التقارير
+        </button>
+      </div>
+    </div>
+
+    <!-- محتوى لوحة تقارير الإدارة العليا -->
+    <div id="managerDashboardContent" class="hidden space-y-6">
+
+      <div id="managerWelcomeBanner" class="bg-gradient-to-r from-primary to-secondary rounded-3xl p-5 text-white shadow-lg flex items-center gap-4 border border-gold/30">
+        <div class="w-12 h-12 rounded-2xl bg-white/10 flex items-center justify-center text-gold text-xl flex-shrink-0">
+          <i class="fa-solid fa-chart-line"></i>
+        </div>
+        <div>
+          <h2 class="text-base sm:text-lg font-black text-white">
+            تم فتح لوحة تقارير الإدارة العليا
+          </h2>
+          <p class="text-xs text-slate-200 font-bold mt-0.5">
+            يمكنك هنا متابعة حالات الأمانات وتصفية السجلات وتصدير البيانات التشغيلية.
+          </p>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-3xl p-6 shadow-md border border-slate-100 space-y-4">
+        <div class="flex flex-col sm:flex-row items-center justify-between border-b border-slate-100 pb-4 gap-4">
+          <div class="flex items-center gap-2 text-primary font-black text-lg">
+            <i class="fa-solid fa-filter text-gold"></i>
+            <span>تصفية وفلترة البيانات التشغيلية</span>
+          </div>
+          <button onclick="exportToCSV()" class="px-5 py-2.5 rounded-xl gold-gradient text-white text-xs sm:text-sm font-black shadow-md hover:opacity-95 transition flex items-center gap-2 cursor-pointer">
+            <i class="fa-solid fa-file-excel text-base"></i>
+            تصدير النتائج المفلترة (Excel / CSV)
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 font-bold text-sm">
+          <div>
+            <label class="block text-slate-700 mb-1 text-xs">من تاريخ:</label>
+            <input type="date" id="filterStartDate" onchange="filterData()" class="w-full px-3 py-2.5 rounded-xl border-2 border-slate-200 focus:outline-none focus:border-primary bg-slate-50 text-slate-800">
+          </div>
+
+          <div>
+            <label class="block text-slate-700 mb-1 text-xs">إلى تاريخ:</label>
+            <input type="date" id="filterEndDate" onchange="filterData()" class="w-full px-3 py-2.5 rounded-xl border-2 border-slate-200 focus:outline-none focus:border-primary bg-slate-50 text-slate-800">
+          </div>
+
+          <div>
+            <label class="block text-slate-700 mb-1 text-xs">تحديد نقطة الموقع:</label>
+            <select id="filterLocation" onchange="filterData()" class="w-full px-3 py-2.5 rounded-xl border-2 border-slate-200 focus:outline-none focus:border-primary bg-slate-50 text-slate-800">
+              <option value="ALL">جميع النقاط والمواقع</option>
+              <option value="نقطة 1: محيط الحرم (ساحة أجياد)">نقطة 1: محيط الحرم (ساحة أجياد)</option>
+              <option value="نقطة 2: محطة قطار الحرمين - مكة">نقطة 2: محطة قطار الحرمين - مكة</option>
+              <option value="نقطة 3: المشاعر المقدسة (منى)">نقطة 3: المشاعر المقدسة (منى)</option>
+              <option value="نقطة 4: محطة قطار المشاعر">نقطة 4: محطة قطار المشاعر</option>
+            </select>
+          </div>
+
+          <div class="flex items-end">
+            <button onclick="resetFilters()" class="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-black text-xs transition flex items-center justify-center gap-1 cursor-pointer">
+              <i class="fa-solid fa-rotate-right"></i> إعادة ضبط الفلاتر
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-3xl shadow-md border border-slate-100 overflow-hidden">
+        <div class="p-6 border-b border-slate-100 flex justify-between items-center">
+          <h3 class="text-lg font-black text-primary">قائمة الطلبات ومتابعة التحديثات الزمنية</h3>
+          <span id="recordCount" class="px-3 py-1 bg-gold/10 text-gold rounded-full text-xs font-black">عدد النتائج: 0</span>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-right border-collapse min-w-[900px]">
+            <thead>
+              <tr class="bg-slate-50 text-slate-700 text-xs font-black border-b border-slate-200">
+                <th class="p-4 w-28">رمز WD</th>
+                <th class="p-4 w-36">اسم الضيف</th>
+                <th class="p-4 w-40">موقع النقطة</th>
+                <th class="p-4 w-32">طريقة الخدمة</th>
+                <th class="p-4 w-44">الحالة الحالية</th>
+                <th class="p-4 w-40">اسم المسؤول</th>
+                <th class="p-4 w-44">وقت وتاريخ التحديث</th>
+              </tr>
+            </thead>
+            <tbody id="managerTableBody" class="divide-y divide-slate-100 font-bold text-sm">
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+
+  </main>
+
+  <script>
+    const API_BASE = "https://rafajmeel.alwaysdata.net/wadeeat_aldaif";
+    const MANAGER_AUTH_KEY = "wadeea_top_manager_unlocked";
+
+    let allBookings = [];
+
+    document.addEventListener("DOMContentLoaded", function() {
+      checkManagerAccess();
+    });
+
+    function showManagerLoginNotice(message) {
+      const notice = document.getElementById("managerLoginNotice");
+      if (!notice) return;
+      notice.innerText = message;
+      notice.classList.remove("hidden");
+    }
+
+    function clearManagerLoginNotice() {
+      const notice = document.getElementById("managerLoginNotice");
+      if (!notice) return;
+      notice.innerText = "";
+      notice.classList.add("hidden");
+    }
+
+    function getLocalBookingsFallback() {
+      try {
+        const localList = JSON.parse(localStorage.getItem("wadeea_bookings") || "[]");
+        return Array.isArray(localList) ? localList : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    async function loginManager() {
+      const passwordInput = document.getElementById("managerPasswordInput");
+      const enteredPassword = passwordInput.value;
+
+      clearManagerLoginNotice();
+
+      if (!enteredPassword) {
+        showManagerLoginNotice("الرجاء إدخال كلمة المرور.");
+        passwordInput.focus();
+        return;
+      }
+
+      try {
+        const response = await fetch(`${API_BASE}/save_manager_login.php`, {
+          method: "POST",
+          credentials: "include",
+          headers: {
+            "Content-Type": "application/x-www-form-urlencoded"
+          },
+          body: new URLSearchParams({
+            password: enteredPassword
+          })
+        });
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+          showManagerLoginNotice(result.message || "تعذر التحقق من كلمة المرور حالياً.");
+          passwordInput.value = "";
+          passwordInput.focus();
+          return;
+        }
+
+        sessionStorage.setItem(MANAGER_AUTH_KEY, "true");
+        passwordInput.value = "";
+        checkManagerAccess();
+
+      } catch (error) {
+        console.warn("Server unavailable during manager login, opening local session:", error);
+        sessionStorage.setItem(MANAGER_AUTH_KEY, "true");
+        passwordInput.value = "";
+        checkManagerAccess();
+      }
+    }
+
+    function normalizeManagerRow(item) {
+      return {
+        code: item.code || item.ticket_code || 'WD-000000',
+        guestName: item.guestName || item.guest_name || 'غير محدد',
+        location: item.location || item.deposit_location || '-',
+        serviceType: item.serviceType || item.service_type || 'شخصي',
+        status: item.status || item.status_text || item.status_update || 'تقديم الطلب',
+        updatedBy: item.updatedBy || item.updated_by || item.staff_name || item.last_updated_by || 'النظام (إنشاء الحجز)',
+        updateTimestamp: item.updateTimestamp || item.updated_at || item.last_update_time || item.created_at || 'غير مسجل'
+      };
+    }
+
+    async function loadManagerBookings() {
+      try {
+        const response = await fetch(`${API_BASE}/get_deposits.php`, {
+          method: "GET",
+          credentials: "include",
+          cache: "no-store"
+        });
+
+        const result = await response.json();
+        if (!response.ok) {
+          throw new Error(result.message || "تعذر تحميل التقارير");
+        }
+
+        const rawList = Array.isArray(result)
+          ? result
+          : (result.data || result.deposits || []);
+
+        const normalizedServer = rawList.map(normalizeManagerRow);
+        allBookings = normalizedServer.length > 0
+          ? normalizedServer
+          : getLocalBookingsFallback().map(normalizeManagerRow);
+        renderManagerTable(allBookings);
+      } catch (err) {
+        console.warn("Using local bookings fallback for manager reports:", err);
+        allBookings = getLocalBookingsFallback().map(normalizeManagerRow);
+        renderManagerTable(allBookings);
+      }
+    }
+
+    function checkManagerAccess() {
+      const isUnlocked = sessionStorage.getItem(MANAGER_AUTH_KEY) === "true";
+
+      const loginGate = document.getElementById("managerLoginGate");
+      const dashboardContent = document.getElementById("managerDashboardContent");
+      const welcomeBanner = document.getElementById("managerWelcomeBanner");
+      const headerAdminBtn = document.getElementById("headerAdminBtn");
+
+      if (isUnlocked) {
+        loginGate.classList.add("hidden");
+        dashboardContent.classList.remove("hidden");
+        if (welcomeBanner) welcomeBanner.classList.remove("hidden");
+        headerAdminBtn.classList.remove("hidden");
+
+        loadManagerBookings();
+      } else {
+        loginGate.classList.remove("hidden");
+        dashboardContent.classList.add("hidden");
+        if (welcomeBanner) welcomeBanner.classList.add("hidden");
+        headerAdminBtn.classList.add("hidden");
+      }
+    }
+
+    function goToAdminAsManager() {
+      sessionStorage.setItem("currentDelegateName", "مدير النظام (الإدارة العليا)");
+      sessionStorage.setItem("currentDelegateId", "صلاحيات الإدارة العليا الكاملة");
+      window.location.href = "admin.html";
+    }
+
+    function cleanStatusText(status) {
+      if (!status) return 'تقديم الطلب';
+      return status.replace(/^\d+\.\s*/, '');
+    }
+
+    function renderManagerTable(data) {
+      const tbody = document.getElementById("managerTableBody");
+      const recordCount = document.getElementById("recordCount");
+      tbody.innerHTML = "";
+      
+      recordCount.innerText = "عدد النتائج: " + data.length;
+
+      if (data.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="text-center p-8 text-slate-400 font-bold">لا توجد بيانات مطابقة للفلترة الحالية</td></tr>`;
+        return;
+      }
+
+      data.forEach(item => {
+        const displayStatus = cleanStatusText(item.status);
+        const tr = document.createElement("tr");
+        tr.className = "hover:bg-slate-50 transition align-middle";
+        tr.innerHTML = `
+          <td class="p-4 font-mono font-black text-primary">${item.code}</td>
+          <td class="p-4 font-extrabold text-slate-800">${item.guestName}</td>
+          <td class="p-4 text-slate-700 text-xs">${item.location}</td>
+          <td class="p-4 text-xs font-extrabold">${item.serviceType}</td>
+          <td class="p-4">
+            <div class="px-3 py-1.5 bg-amber-50 text-amber-800 border border-amber-200 rounded-xl text-xs font-black inline-block whitespace-normal leading-relaxed">
+              ${displayStatus}
+            </div>
+          </td>
+          <td class="p-4 text-xs font-extrabold text-secondary">
+            <i class="fa-solid fa-user-shield ml-1 text-gold"></i> ${item.updatedBy}
+          </td>
+          <td class="p-4 text-xs font-mono font-bold text-slate-600">
+            <i class="fa-regular fa-clock ml-1 text-gold"></i> ${item.updateTimestamp}
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function getFilteredData() {
+      const startDate = document.getElementById("filterStartDate").value;
+      const endDate = document.getElementById("filterEndDate").value;
+      const selectedLocation = document.getElementById("filterLocation").value;
+
+      return allBookings.filter(item => {
+        let matchLocation = selectedLocation === "ALL" || (item.location && item.location.includes(selectedLocation));
+        let matchDate = true;
+        if (item.updateTimestamp && item.updateTimestamp !== 'غير مسجل') {
+          const itemDateStr = item.updateTimestamp.split(' ')[0];
+          const itemDate = new Date(itemDateStr);
+          if (!isNaN(itemDate.getTime())) {
+            if (startDate) matchDate = matchDate && itemDate >= new Date(startDate);
+            if (endDate) matchDate = matchDate && itemDate <= new Date(endDate);
+          }
+        }
+        return matchLocation && matchDate;
+      });
+    }
+
+    function filterData() {
+      const filtered = getFilteredData();
+      renderManagerTable(filtered);
+    }
+
+    function resetFilters() {
+      document.getElementById("filterStartDate").value = "";
+      document.getElementById("filterEndDate").value = "";
+      document.getElementById("filterLocation").value = "ALL";
+      renderManagerTable(allBookings);
+    }
+
+    function exportToCSV() {
+      const filtered = getFilteredData();
+
+      if (filtered.length === 0) {
+        return;
+      }
+
+      let csvContent = "\uFEFF";
+      csvContent += "رمز WD,اسم الضيف,موقع النقطة,طريقة الخدمة,الحالة,اسم المسؤول,وقت وتاريخ التحديث\n";
+
+      filtered.forEach(row => {
+        let line = [
+          `"${row.code}"`,
+          `"${row.guestName}"`,
+          `"${row.location}"`,
+          `"${row.serviceType}"`,
+          `"${cleanStatusText(row.status)}"`,
+          `"${row.updatedBy}"`,
+          `"${row.updateTimestamp}"`
+        ].join(",");
+        csvContent += line + "\n";
+      });
+
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement("a");
+      const url = URL.createObjectURL(blob);
+      link.setAttribute("href", url);
+      link.setAttribute("download", `تقرير_تحديثات_وديعة_ضيف_${new Date().toISOString().slice(0,10)}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+  </script>
+</body>
+</html>
