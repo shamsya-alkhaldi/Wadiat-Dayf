@@ -105,6 +105,9 @@
       const navUserBadge = document.getElementById("navUserBadge");
       const navLoginLink = document.getElementById("navLoginLink");
       const navLogoutBtn = document.getElementById("navLogoutBtn");
+      const mobileLoginLink = document.getElementById("mobileLoginLink");
+      const mobileUserRow = document.getElementById("mobileUserRow");
+      const mobileUserBadge = document.getElementById("mobileUserBadge");
 
       if (currentUser) {
         if(navUserBadge) {
@@ -113,6 +116,10 @@
         }
         if(navLogoutBtn) navLogoutBtn.classList.remove("hidden");
         if(navLoginLink) navLoginLink.classList.add("hidden");
+
+        if(mobileLoginLink) mobileLoginLink.classList.add("hidden");
+        if(mobileUserRow) mobileUserRow.classList.remove("hidden");
+        if(mobileUserBadge) mobileUserBadge.innerText = "أهلاً، " + currentUser;
 
         if (currentBooking && currentBooking.code) {
           loadUserBookingToMain(currentBooking);
@@ -129,6 +136,9 @@
         if(navLoginLink) navLoginLink.classList.remove("hidden");
         if(navUserBadge) navUserBadge.classList.add("hidden");
         if(navLogoutBtn) navLogoutBtn.classList.add("hidden");
+
+        if(mobileLoginLink) mobileLoginLink.classList.remove("hidden");
+        if(mobileUserRow) mobileUserRow.classList.add("hidden");
         resetTicketCard();
       }
       updateTrackingText();
@@ -138,6 +148,23 @@
     function handleLogout() {
       localStorage.removeItem("currentUser");
       window.location.reload();
+    }
+
+    function toggleMobileMenu() {
+      const menu = document.getElementById("mobileNavMenu");
+      const icon = document.getElementById("mobileMenuIcon");
+      if (!menu) return;
+      menu.classList.toggle("hidden");
+      if (icon) {
+        icon.className = menu.classList.contains("hidden") ? "fa-solid fa-bars text-lg" : "fa-solid fa-xmark text-lg";
+      }
+    }
+
+    function closeMobileMenu() {
+      const menu = document.getElementById("mobileNavMenu");
+      const icon = document.getElementById("mobileMenuIcon");
+      if (menu) menu.classList.add("hidden");
+      if (icon) icon.className = "fa-solid fa-bars text-lg";
     }
   </script>
   <script type="text/javascript" src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
@@ -176,6 +203,10 @@
         <a href="dashboard.html" class="hover:text-gold transition">تتبع أماناتك</a>
       </nav>
 
+      <button type="button" id="mobileMenuBtn" onclick="toggleMobileMenu()" class="md:hidden p-2.5 rounded-xl bg-slate-100 text-primary hover:bg-slate-200 transition" aria-label="القائمة">
+        <i id="mobileMenuIcon" class="fa-solid fa-bars text-lg"></i>
+      </button>
+
       <div class="flex items-center gap-3">
         <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-slate-100 border border-slate-200 text-slate-800 text-xs font-extrabold shadow-sm">
           <i class="fa-solid fa-globe text-gold text-sm"></i>
@@ -187,6 +218,26 @@
           إيداع أمتعة الآن
         </a>
       </div>
+    </div>
+
+    <div id="mobileNavMenu" class="hidden md:hidden bg-white border-t border-slate-100 px-4 py-4 space-y-3 font-extrabold text-sm text-primary shadow-md">
+      <a id="mobileLoginLink" href="login.html" class="block py-2 hover:text-gold transition">
+        <i class="fa-solid fa-user text-gold ml-1.5"></i>
+        تسجيل الدخول
+      </a>
+      <div id="mobileUserRow" class="hidden flex items-center justify-between py-2">
+        <span id="mobileUserBadge" class="font-extrabold text-primary"></span>
+        <button id="mobileLogoutBtn" type="button" onclick="handleLogout()" class="px-3 py-1 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-100 text-xs transition font-extrabold">
+          <i class="fa-solid fa-right-from-bracket ml-1"></i> خروج
+        </button>
+      </div>
+      <a href="#about" onclick="closeMobileMenu()" class="block py-2 hover:text-gold transition">عن المنصة</a>
+      <a href="#how-it-works" onclick="closeMobileMenu()" class="block py-2 hover:text-gold transition">كيف نعمل؟</a>
+      <a href="#booking-section" onclick="closeMobileMenu()" class="block py-2 hover:text-gold transition">حفظ أمانة جديدة</a>
+      <a href="dashboard.html" class="block py-2 hover:text-gold transition">تتبع أماناتك</a>
+      <a href="#booking-section" onclick="closeMobileMenu()" class="block w-full text-center py-2.5 rounded-xl gold-gradient text-white font-black">
+        إيداع أمتعة الآن
+      </a>
     </div>
   </header>
 
