@@ -7,64 +7,28 @@
   
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@500;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
   
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
       theme: {
         extend: {
-          fontFamily: {
-            cairo: ['Cairo', 'Tajawal', 'sans-serif'],
-            tajawal: ['Tajawal', 'Cairo', 'sans-serif']
-          },
-          colors: {
-            primary: '#0B2523',
-            secondary: '#134E48',
-            gold: '#D4AF37',
-            goldLight: '#F3E5AB',
-            sand: '#FAF8F5'
-          }
+          fontFamily: { cairo: ['Cairo', 'sans-serif'] },
+          colors: { primary: '#0B2523', secondary: '#134E48', gold: '#D4AF37', goldLight: '#F3E5AB', sand: '#FAF8F5' }
         }
       }
     }
   </script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <style>
-    * {
-      box-sizing: border-box;
-      letter-spacing: 0 !important;
-      word-spacing: normal !important;
-    }
-
-    html, body {
-      font-family: 'Cairo', 'Tajawal', sans-serif;
+    body {
+      font-family: 'Cairo', sans-serif;
       background-color: #FAF8F5;
-      color: #0f172a;
-      margin: 0;
-      padding: 0;
-      width: 100%;
       overflow-x: hidden;
-      -webkit-font-smoothing: antialiased;
-      text-rendering: optimizeLegibility;
     }
-
     .gold-gradient { background: linear-gradient(135deg, #D4AF37 0%, #AA7C11 100%); }
     .emerald-gradient { background: linear-gradient(135deg, #0B2523 0%, #164E48 100%); }
-
-    .receipt-text {
-      font-family: 'Cairo', 'Tajawal', sans-serif;
-      unicode-bidi: isolate;
-      overflow-wrap: break-word;
-      word-break: normal;
-      line-height: 1.65;
-    }
-
-    .locker-code-box {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      direction: ltr;
-      unicode-bidi: isolate;
-    }
 
     .goog-te-combo { padding: 4px 8px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 12px; font-family: 'Cairo', sans-serif; background: #fff; color: #0f172a; outline: none; cursor: pointer; }
     .goog-te-gadget { font-size: 0px !important; }
@@ -72,24 +36,36 @@
     .goog-logo-link { display: none !important; }
     #google_translate_element { display: inline-block; }
 
+    @page {
+      size: A4 portrait;
+      margin: 10mm;
+    }
+
     @media print {
-      body {
-        background: #ffffff !important;
+      html, body {
+        width: 100% !important;
+        margin: 0 !important;
         padding: 0 !important;
+        background: #ffffff !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
       }
       .no-print {
         display: none !important;
       }
       main {
-        max-width: 100% !important;
         width: 100% !important;
-        padding: 0 !important;
+        max-width: 100% !important;
         margin: 0 !important;
+        padding: 0 !important;
+        display: block !important;
       }
-      #receiptCard {
+      #pdfContent {
+        width: 100% !important;
+        max-width: 100% !important;
         box-shadow: none !important;
         border: 2px solid #D4AF37 !important;
-        border-radius: 16px !important;
+        border-radius: 20px !important;
       }
     }
   </style>
@@ -106,12 +82,12 @@
   </script>
   <script type="text/javascript" src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
 </head>
-<body class="antialiased flex flex-col min-h-screen justify-between px-3 py-4 sm:p-6">
+<body class="text-slate-800 antialiased flex flex-col min-h-screen justify-between p-3 sm:p-6">
 
   <header class="no-print max-w-xl mx-auto w-full flex items-center justify-between gap-2 mb-5">
-    <a href="dashboard.html" class="px-3.5 py-2 rounded-xl bg-white text-primary border border-gold/30 shadow-sm font-black text-xs sm:text-sm hover:bg-slate-50 transition flex items-center gap-2 shrink-0">
+    <a href="dashboard.html" class="px-4 py-2 rounded-xl bg-white text-primary border border-gold/30 shadow-sm font-black text-xs sm:text-sm hover:bg-slate-50 transition flex items-center gap-2 shrink-0">
       <i class="fa-solid fa-arrow-right"></i>
-      <span class="receipt-text">العودة للوحة التتبع</span>
+      العودة للوحة التتبع
     </a>
 
     <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-white border border-slate-200 text-slate-800 text-xs font-extrabold shadow-sm shrink-0">
@@ -120,77 +96,64 @@
     </div>
   </header>
 
-  <main class="max-w-xl mx-auto w-full flex-1 flex items-center">
-    <div id="receiptCard" class="w-full bg-white rounded-3xl shadow-xl border-2 border-gold/40 overflow-hidden">
+  <main class="max-w-xl mx-auto w-full min-w-0">
+    <div class="bg-white rounded-3xl shadow-2xl border-2 border-gold/40 overflow-hidden relative w-full min-w-0" id="pdfContent">
       
-      <div class="emerald-gradient text-white px-4 py-6 sm:px-7 sm:py-7 text-center">
-        <div class="w-12 h-12 rounded-2xl bg-white/10 border border-gold/30 flex items-center justify-center shadow mx-auto mb-3">
+      <div class="emerald-gradient text-white p-5 sm:p-6 text-center relative">
+        <div class="w-12 h-12 rounded-2xl bg-white/10 border border-gold/30 flex items-center justify-center shadow mx-auto mb-3 sm:mb-0 sm:absolute sm:top-4 sm:left-4">
           <i class="fa-solid fa-file-shield text-gold text-xl"></i>
         </div>
-        <span class="receipt-text px-3.5 py-1 bg-gold/20 text-goldLight border border-gold/40 rounded-full text-xs font-black inline-block mb-2">
-          بطاقة أمانة رسمية معتمدة
-        </span>
-        <h1 class="receipt-text text-lg sm:text-2xl font-black text-white">
-          إيصال إيداع ومقتنيات ضيف الرحمن
-        </h1>
-        <p class="receipt-text text-xs sm:text-sm text-slate-200 font-bold mt-1.5">
-          منصة وديعة ضيف الرقمية • مكة المكرمة والمشاعر المقدسة
-        </p>
+        <span class="px-4 py-1 bg-gold/20 text-goldLight border border-gold/40 rounded-full text-xs font-black inline-block mb-2">بطاقة أمانة رسمية معتمدة</span>
+        <h1 class="text-xl sm:text-2xl font-black text-white leading-snug">إيصال إيداع ومقتنيات ضيف الرحمن</h1>
+        <p class="text-xs text-slate-200 font-bold mt-1 leading-relaxed">منصة وديعة ضيف الرقمية • مكة المكرمة والمشاعر المقدسة</p>
       </div>
 
-      <div class="p-4 sm:p-7 space-y-5">
+      <div class="p-4 sm:p-8 space-y-5 sm:space-y-6">
         <div class="bg-sand border-2 border-gold/30 rounded-2xl p-4 text-center">
-          <span class="receipt-text text-xs sm:text-sm font-extrabold text-slate-600 block mb-1.5">
-            رمز فتح الخزانة / رقم الحجز الفريد
-          </span>
-          <p id="recCode" class="locker-code-box font-black text-primary text-2xl sm:text-3xl tracking-wider">------</p>
+          <span class="text-xs block mb-1 text-slate-600 font-extrabold">رمز فتح الخزانة / رقم الحجز الفريد</span>
+          <p id="recCode" class="font-mono font-black text-primary text-2xl sm:text-3xl tracking-widest">------</p>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-sm font-bold border-b border-slate-100 pb-5">
-          <div class="bg-sand/80 p-3.5 rounded-2xl border border-slate-100 space-y-1">
-            <span class="receipt-text text-slate-500 text-xs font-bold block">اسم ضيف الرحمن الكريم</span>
-            <p id="recName" class="receipt-text text-primary font-black text-sm sm:text-base">---</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4 text-sm font-bold border-b border-slate-100 pb-5 sm:pb-6">
+          <div class="bg-sand/70 sm:bg-transparent p-3 sm:p-0 rounded-xl space-y-1 min-w-0">
+            <span class="text-slate-500 text-xs block">اسم ضيف الرحمن الكريم</span>
+            <p id="recName" class="text-primary font-black text-sm sm:text-base break-words">---</p>
           </div>
-
-          <div class="bg-sand/80 p-3.5 rounded-2xl border border-slate-100 space-y-1">
-            <span class="receipt-text text-slate-500 text-xs font-bold block">عدد الأمتعة والمقتنيات</span>
-            <p id="recBags" class="receipt-text text-primary font-black text-sm sm:text-base">---</p>
+          <div class="bg-sand/70 sm:bg-transparent p-3 sm:p-0 rounded-xl space-y-1 min-w-0">
+            <span class="text-slate-500 text-xs block">عدد الأمتعة والمقتنيات</span>
+            <p id="recBags" class="text-primary font-black text-sm sm:text-base break-words">---</p>
           </div>
-
-          <div class="bg-sand/80 p-3.5 rounded-2xl border border-slate-100 space-y-1">
-            <span class="receipt-text text-slate-500 text-xs font-bold block">موقع ونقطة الحفظ (اللوكر)</span>
-            <p id="recLocation" class="receipt-text text-primary font-black text-sm sm:text-base">---</p>
+          <div class="bg-sand/70 sm:bg-transparent p-3 sm:p-0 rounded-xl space-y-1 min-w-0">
+            <span class="text-slate-500 text-xs block">موقع ونقطة الحفظ (اللوكر)</span>
+            <p id="recLocation" class="text-primary font-black text-sm sm:text-base break-words">---</p>
           </div>
-
-          <div class="bg-sand/80 p-3.5 rounded-2xl border border-slate-100 space-y-1">
-            <span class="receipt-text text-slate-500 text-xs font-bold block">طريقة الإيداع والتسليم</span>
-            <p id="recService" class="receipt-text text-primary font-black text-sm sm:text-base">---</p>
+          <div class="bg-sand/70 sm:bg-transparent p-3 sm:p-0 rounded-xl space-y-1 min-w-0">
+            <span class="text-slate-500 text-xs block">طريقة الإيداع والتسليم</span>
+            <p id="recService" class="text-primary font-black text-sm sm:text-base break-words">---</p>
           </div>
         </div>
 
-        <div class="bg-emerald-50 border-r-4 border-emerald-800 p-3.5 sm:p-4 rounded-xl text-xs sm:text-sm font-extrabold text-emerald-900">
-          <p class="receipt-text">
-            <i class="fa-solid fa-shield-halved ml-1 text-gold"></i>
-            هذه البطاقة وثيقة رسمية معتمدة لفتح الخزانات أو استلام الأمتعة. يرجى الاحتفاظ برقم الحجز وعدم مشاركته مع أي شخص حفاظاً على أمان مقتنياتك.
-          </p>
+        <div class="bg-emerald-50 border-r-4 border-emerald-800 p-3.5 sm:p-4 rounded-xl text-xs font-extrabold text-emerald-900 leading-relaxed">
+          <i class="fa-solid fa-shield-halved ml-1 text-gold"></i>
+          هذه البطاقة وثيقة رسمية معتمدة لفتح الخزانات أو استلام الأمتعة. يرجى الاحتفاظ برقم الحجز وعدم مشاركته مع أي شخص حفاظاً على أمان مقتنياتك.
         </div>
       </div>
 
-      <div class="no-print bg-slate-50 px-4 sm:px-7 py-4 border-t border-slate-100 flex flex-col sm:flex-row gap-3">
-        <button type="button" onclick="window.print()" class="flex-1 py-3.5 px-4 rounded-xl gold-gradient text-white font-black text-xs sm:text-sm shadow-md hover:opacity-95 transition flex items-center justify-center gap-2">
-          <i class="fa-solid fa-print"></i>
-          <span class="receipt-text">طباعة أو حفظ بطاقة الأمتعة (PDF)</span>
+      <div class="no-print bg-slate-50 px-4 sm:px-8 py-4 sm:py-5 border-t border-slate-100 flex flex-col sm:flex-row gap-3">
+        <button type="button" onclick="window.print()" class="flex-1 py-3.5 px-4 rounded-xl gold-gradient text-white font-black text-xs sm:text-sm shadow-lg hover:opacity-95 transition flex items-center justify-center gap-2">
+          <i class="fa-solid fa-cloud-arrow-down"></i>
+          تحميل بطاقة الحجز الرسمية (PDF)
         </button>
         <button type="button" onclick="window.location.href='dashboard.html'" class="px-6 py-3.5 rounded-xl bg-slate-200 text-slate-700 font-bold text-xs sm:text-sm hover:bg-slate-300 transition">
-          <span class="receipt-text">إغلاق</span>
+          إغلاق
         </button>
       </div>
 
     </div>
   </main>
 
-  <footer class="no-print receipt-text text-center text-xs text-slate-400 font-bold py-5">
-    مشروع وديعة ضيف الرقمية © 2026
+  <footer class="no-print text-center text-xs text-slate-400 font-bold py-6">
+    مشروع وديعة ضيف الرقمية ©️ 2026
   </footer>
 
   <script>
@@ -212,15 +175,15 @@
         return;
       }
 
-      const cleanBagsText = (data.baggageCount || "1") + " أمتعة محمية";
-      const cleanLocationText = (data.location || "محيط الحرم المكي").replace(/الشنط/g, "الأمتعة");
-      const cleanServiceText = (data.serviceType || "إيداع واستلام شخصي").replace(/الشنط/g, "الأمتعة");
+      const cleanBags = (data.baggageCount || "1") + " أمتعة محمية";
+      const cleanLocation = (data.location || "محيط الحرم المكي").replace(/الشنط/g, "الأمتعة");
+      const cleanService = (data.serviceType || "إيداع واستلام شخصي").replace(/الشنط/g, "الأمتعة");
 
       document.getElementById("recCode").innerText = data.code || "WD-000000";
       document.getElementById("recName").innerText = data.guestName || currentUser;
-      document.getElementById("recBags").innerText = cleanBagsText;
-      document.getElementById("recLocation").innerText = cleanLocationText;
-      document.getElementById("recService").innerText = cleanServiceText;
+      document.getElementById("recBags").innerText = cleanBags;
+      document.getElementById("recLocation").innerText = cleanLocation;
+      document.getElementById("recService").innerText = cleanService;
     };
   </script>
 </body>
