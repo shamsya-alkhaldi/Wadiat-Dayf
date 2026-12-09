@@ -496,6 +496,16 @@
                 <span id="ticketStatusBadge" class="px-3 py-1 bg-amber-100 text-amber-800 rounded-full font-black text-xs sm:text-sm">بانتظار تسجيل الدخول</span>
               </div>
             </div>
+
+            <div class="pt-5 mt-5 border-t border-slate-100 text-center space-y-2.5">
+              <p class="text-xs text-slate-600 font-extrabold">
+                للمتابعة والانتقال بين صفحات المنصة، يرجى إتمام تسجيل الدخول:
+              </p>
+              <a id="ticketLoginBtn" href="login.html" class="w-full py-3.5 px-5 rounded-xl emerald-gradient text-white font-black text-sm shadow-md hover:opacity-95 transition flex items-center justify-center gap-2">
+                <i class="fa-solid fa-right-to-bracket text-gold"></i>
+                الانتقال إلى صفحة تسجيل الدخول
+              </a>
+            </div>
           </div>
         </div>
 
@@ -503,42 +513,96 @@
     </div>
   </section>
 
-  <section id="tracking-section" class="py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-    <div class="text-center mb-12">
-      <h2 class="text-3xl font-black text-primary">متابعة مسار الأمانة</h2>
-      <p class="text-slate-600 text-base mt-2 font-bold">شريط تفاعلي يتحدث تلقائياً حسب حالة الإيداع</p>
+  <section id="tracking-section" class="py-16 sm:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center mb-10 sm:mb-12">
+      <h2 class="text-2xl sm:text-3xl font-black text-primary">متابعة مسار الأمانة</h2>
+      <p class="text-slate-600 text-sm sm:text-base mt-2 font-bold">شريط تفاعلي يتحدث تلقائياً حسب حالة الإيداع</p>
     </div>
 
-    <div class="bg-white rounded-3xl p-8 shadow-lg border border-slate-100 overflow-x-auto">
-      <div class="grid grid-cols-5 text-center relative min-w-[700px]">
-        <div class="absolute top-1/2 left-1/10 right-1/10 h-1.5 bg-slate-200 -translate-y-4 z-0"></div>
-        <div id="progressBar" class="absolute top-1/2 right-1/10 h-1.5 bg-gold -translate-y-4 z-0 transition-all duration-500 w-0"></div>
+    <div class="bg-white rounded-3xl p-5 sm:p-8 shadow-lg border border-slate-100">
+      <div class="md:hidden relative space-y-4 pr-2">
+        <div class="absolute top-6 bottom-6 right-8 w-1 bg-slate-200 z-0"></div>
 
-        <div class="relative z-10 flex flex-col items-center">
+        <div class="relative z-10 flex items-center gap-4 bg-sand/70 p-3.5 rounded-2xl border border-slate-100">
+          <div id="step0Dot" class="w-12 h-12 rounded-full bg-slate-200 text-slate-500 flex items-center justify-center text-lg font-bold flex-shrink-0">
+            <i class="fa-solid fa-file-signature"></i>
+          </div>
+          <div class="text-right">
+            <span class="text-sm font-black text-slate-800 block">تقديم الطلب</span>
+            <span class="text-xs text-slate-500 font-bold block mt-0.5">إصدار الرمز</span>
+          </div>
+        </div>
+
+        <div class="relative z-10 flex items-center gap-4 bg-sand/70 p-3.5 rounded-2xl border border-slate-100">
+          <div id="step1Dot" class="w-12 h-12 rounded-full bg-slate-200 text-slate-500 flex items-center justify-center text-lg font-bold flex-shrink-0">
+            <i id="step1Icon" class="fa-solid fa-box-archive"></i>
+          </div>
+          <div class="text-right">
+            <span id="step1MainText" class="text-sm font-black text-slate-800 block">وضع باللوكر</span>
+            <span id="step1SubText" class="text-xs text-slate-500 font-bold block mt-0.5">في الخزانة الذكية</span>
+          </div>
+        </div>
+
+        <div class="relative z-10 flex items-center gap-4 bg-sand/70 p-3.5 rounded-2xl border border-slate-100">
+          <div id="step2Dot" class="w-12 h-12 rounded-full bg-slate-200 text-slate-500 flex items-center justify-center text-lg font-bold flex-shrink-0">
+            <i id="step2Icon" class="fa-solid fa-shield-halved"></i>
+          </div>
+          <div class="text-right">
+            <span id="step2MainText" class="text-sm font-black text-slate-800 block">محفوظة بالخزانة</span>
+            <span id="step2SubText" class="text-xs text-slate-500 font-bold block mt-0.5">تحت الحراسة</span>
+          </div>
+        </div>
+
+        <div class="relative z-10 flex items-center gap-4 bg-sand/70 p-3.5 rounded-2xl border border-slate-100">
+          <div id="step3Dot" class="w-12 h-12 rounded-full bg-slate-200 text-slate-500 flex items-center justify-center text-lg font-bold flex-shrink-0">
+            <i id="step3Icon" class="fa-solid fa-key"></i>
+          </div>
+          <div class="text-right">
+            <span id="step3MainText" class="text-sm font-black text-slate-800 block">جاهزة للفتح</span>
+            <span id="step3SubText" class="text-xs text-slate-500 font-bold block mt-0.5">افتح بالرمز</span>
+          </div>
+        </div>
+
+        <div class="relative z-10 flex items-center gap-4 bg-sand/70 p-3.5 rounded-2xl border border-slate-100">
+          <div id="step4Dot" class="w-12 h-12 rounded-full bg-slate-200 text-slate-500 flex items-center justify-center text-lg font-bold flex-shrink-0">
+            <i id="step4Icon" class="fa-solid fa-circle-check"></i>
+          </div>
+          <div class="text-right">
+            <span id="step4MainText" class="text-sm font-black text-slate-800 block">تسليم نهائي</span>
+            <span id="step4SubText" class="text-xs text-slate-500 font-bold block mt-0.5">اكتملت الأمانة</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hidden md:grid grid-cols-5 text-center relative">
+        <div class="absolute top-7 left-[10%] right-[10%] h-1.5 bg-slate-200 z-0"></div>
+        <div id="progressBar" class="absolute top-7 right-[10%] h-1.5 bg-gold z-0 transition-all duration-500 w-0"></div>
+
+        <div class="relative z-10 flex flex-col items-center px-2">
           <div id="step0Dot" class="w-14 h-14 rounded-full bg-slate-200 text-slate-500 flex items-center justify-center text-xl font-bold"><i class="fa-solid fa-file-signature"></i></div>
           <span class="text-sm font-black mt-3 text-slate-800">تقديم الطلب</span>
           <span class="text-[11px] text-slate-500 font-bold mt-1">إصدار الرمز</span>
         </div>
 
-        <div class="relative z-10 flex flex-col items-center">
+        <div class="relative z-10 flex flex-col items-center px-2">
           <div id="step1Dot" class="w-14 h-14 rounded-full bg-slate-200 text-slate-500 flex items-center justify-center text-xl font-bold"><i id="step1Icon" class="fa-solid fa-box-archive"></i></div>
           <span id="step1MainText" class="text-sm font-black mt-3 text-slate-800">وضع باللوكر</span>
           <span id="step1SubText" class="text-[11px] text-slate-500 font-bold mt-1">في الخزانة الذكية</span>
         </div>
 
-        <div class="relative z-10 flex flex-col items-center">
+        <div class="relative z-10 flex flex-col items-center px-2">
           <div id="step2Dot" class="w-14 h-14 rounded-full bg-slate-200 text-slate-500 flex items-center justify-center text-xl font-bold"><i id="step2Icon" class="fa-solid fa-shield-halved"></i></div>
           <span id="step2MainText" class="text-sm font-black mt-3 text-slate-800">محفوظة بالخزانة</span>
           <span id="step2SubText" class="text-[11px] text-slate-500 font-bold mt-1">تحت الحراسة</span>
         </div>
 
-        <div class="relative z-10 flex flex-col items-center">
+        <div class="relative z-10 flex flex-col items-center px-2">
           <div id="step3Dot" class="w-14 h-14 rounded-full bg-slate-200 text-slate-500 flex items-center justify-center text-xl font-bold"><i id="step3Icon" class="fa-solid fa-key"></i></div>
           <span id="step3MainText" class="text-sm font-black mt-3 text-slate-800">جاهزة للفتح</span>
           <span id="step3SubText" class="text-[11px] text-slate-500 font-bold mt-1">افتح بالرمز</span>
         </div>
 
-        <div class="relative z-10 flex flex-col items-center">
+        <div class="relative z-10 flex flex-col items-center px-2">
           <div id="step4Dot" class="w-14 h-14 rounded-full bg-slate-200 text-slate-500 flex items-center justify-center text-xl font-bold"><i id="step4Icon" class="fa-solid fa-circle-check"></i></div>
           <span id="step4MainText" class="text-sm font-black mt-3 text-slate-800">تسليم نهائي</span>
           <span id="step4SubText" class="text-[11px] text-slate-500 font-bold mt-1">اكتملت الأمانة</span>
@@ -563,6 +627,18 @@
   </footer>
 
   <script>
+    function setAllTextById(id, text) {
+      document.querySelectorAll('#' + id).forEach(el => {
+        el.innerText = text;
+      });
+    }
+
+    function setAllIconClassById(id, className) {
+      document.querySelectorAll('#' + id).forEach(el => {
+        el.className = className;
+      });
+    }
+
     function filterCountries() {
       const query = document.getElementById("countrySearch").value.toLowerCase();
       const select = document.getElementById("countryCode");
@@ -605,67 +681,53 @@
 
     function updateTrackingText() {
       const serviceType = document.getElementById("serviceType") ? document.getElementById("serviceType").value : "";
-      
-      const step1Main = document.getElementById("step1MainText");
-      const step1Sub = document.getElementById("step1SubText");
-      const step2Main = document.getElementById("step2MainText");
-      const step2Sub = document.getElementById("step2SubText");
-      const step3Main = document.getElementById("step3MainText");
-      const step3Sub = document.getElementById("step3SubText");
-      const step4Main = document.getElementById("step4MainText");
-      const step4Sub = document.getElementById("step4SubText");
-      const step1Icon = document.getElementById("step1Icon");
-      const step2Icon = document.getElementById("step2Icon");
-      const step3Icon = document.getElementById("step3Icon");
-      const step4Icon = document.getElementById("step4Icon");
 
       if (serviceType.includes("الموظف")) {
-        if(step1Main) step1Main.innerText = "استلام الموظف";
-        if(step1Sub) step1Sub.innerText = "استلام الحقيبة ميدانياً";
-        if(step1Icon) step1Icon.className = "fa-solid fa-people-carry-box";
+        setAllTextById("step1MainText", "استلام الموظف");
+        setAllTextById("step1SubText", "استلام الحقيبة ميدانياً");
+        setAllIconClassById("step1Icon", "fa-solid fa-people-carry-box");
 
-        if(step2Main) step2Main.innerText = "جاري التوصيل";
-        if(step2Sub) step2Sub.innerText = "في الطريق للموقع";
-        if(step2Icon) step2Icon.className = "fa-solid fa-truck-fast";
+        setAllTextById("step2MainText", "جاري التوصيل");
+        setAllTextById("step2SubText", "في الطريق للموقع");
+        setAllIconClassById("step2Icon", "fa-solid fa-truck-fast");
 
-        if(step3Main) step3Main.innerText = "جاهزة للتسليم";
-        if(step3Sub) step3Sub.innerText = "تسليم مباشر للضيف";
-        if(step3Icon) step3Icon.className = "fa-solid fa-bolt";
+        setAllTextById("step3MainText", "جاهزة للتسليم");
+        setAllTextById("step3SubText", "تسليم مباشر للضيف");
+        setAllIconClassById("step3Icon", "fa-solid fa-bolt");
 
-        if(step4Main) step4Main.innerText = "تسليم نهائي";
-        if(step4Sub) step4Sub.innerText = "تم تسليم الأمتعة للضيف";
-        if(step4Icon) step4Icon.className = "fa-solid fa-circle-check";
+        setAllTextById("step4MainText", "تسليم نهائي");
+        setAllTextById("step4SubText", "تم تسليم الأمتعة للضيف");
+        setAllIconClassById("step4Icon", "fa-solid fa-circle-check");
       } else {
-        if(step1Main) step1Main.innerText = "وضع باللوكر";
-        if(step1Sub) step1Sub.innerText = "في الخزانة الذكية";
-        if(step1Icon) step1Icon.className = "fa-solid fa-box-archive";
+        setAllTextById("step1MainText", "وضع باللوكر");
+        setAllTextById("step1SubText", "في الخزانة الذكية");
+        setAllIconClassById("step1Icon", "fa-solid fa-box-archive");
 
-        if(step2Main) step2Main.innerText = "محفوظة بالخزانة";
-        if(step2Sub) step2Sub.innerText = "تحت الحراسة والمتابعة";
-        if(step2Icon) step2Icon.className = "fa-solid fa-shield-halved";
+        setAllTextById("step2MainText", "محفوظة بالخزانة");
+        setAllTextById("step2SubText", "تحت الحراسة والمتابعة");
+        setAllIconClassById("step2Icon", "fa-solid fa-shield-halved");
 
-        if(step3Main) step3Main.innerText = "جاهزة للفتح";
-        if(step3Sub) step3Sub.innerText = "افتح بالرمز الرقمي";
-        if(step3Icon) step3Icon.className = "fa-solid fa-key";
+        setAllTextById("step3MainText", "جاهزة للفتح");
+        setAllTextById("step3SubText", "افتح بالرمز الرقمي");
+        setAllIconClassById("step3Icon", "fa-solid fa-key");
 
-        if(step4Main) step4Main.innerText = "إغلاق الخزانة";
-        if(step4Sub) step4Sub.innerText = "تم استلام الأمتعة وإغلاقها";
-        if(step4Icon) step4Icon.className = "fa-solid fa-door-closed";
+        setAllTextById("step4MainText", "إغلاق الخزانة");
+        setAllTextById("step4SubText", "تم استلام الأمتعة وإغلاقها");
+        setAllIconClassById("step4Icon", "fa-solid fa-door-closed");
       }
     }
 
     function setTrackingStep(stepIndex) {
-      const steps = ['step0Dot', 'step1Dot', 'step2Dot', 'step3Dot', 'step4Dot'];
+      const stepIds = ['step0Dot', 'step1Dot', 'step2Dot', 'step3Dot', 'step4Dot'];
       const widths = ['0%', '25%', '50%', '75%', '100%'];
       const progressBar = document.getElementById('progressBar');
       if (progressBar) progressBar.style.width = widths[stepIndex];
 
       for (let i = 0; i <= stepIndex; i++) {
-        const dot = document.getElementById(steps[i]);
-        if(dot) {
-          dot.className = "w-14 h-14 rounded-full gold-gradient text-white flex items-center justify-center text-xl font-bold shadow-md";
+        document.querySelectorAll('#' + stepIds[i]).forEach(dot => {
+          dot.className = "w-12 h-12 md:w-14 md:h-14 rounded-full gold-gradient text-white flex items-center justify-center text-lg md:text-xl font-bold shadow-md flex-shrink-0";
           dot.innerHTML = '<i class="fa-solid fa-check"></i>';
-        }
+        });
       }
     }
 
