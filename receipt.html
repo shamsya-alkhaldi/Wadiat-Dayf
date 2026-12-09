@@ -23,7 +23,7 @@
   </script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <style>
-    body { font-family: 'Cairo', sans-serif; background-color: #FAF8F5; }
+    body { font-family: 'Cairo', sans-serif; background-color: #FAF8F5; overflow-x: hidden; }
     .gold-gradient { background: linear-gradient(135deg, #D4AF37 0%, #AA7C11 100%); }
     .emerald-gradient { background: linear-gradient(135deg, #0B2523 0%, #164E48 100%); }
 
@@ -46,10 +46,10 @@
   </script>
   <script type="text/javascript" src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
 </head>
-<body class="text-slate-800 antialiased flex flex-col min-h-screen justify-between p-4 sm:p-6">
+<body class="text-slate-800 antialiased flex flex-col min-h-screen justify-between p-3 sm:p-6">
 
-  <header class="max-w-2xl mx-auto w-full flex items-center justify-between mb-6">
-    <a href="dashboard.html" class="px-4 py-2 rounded-xl bg-white text-primary border border-gold/30 shadow-sm font-black text-xs sm:text-sm hover:bg-slate-50 transition flex items-center gap-2">
+  <header class="max-w-2xl mx-auto w-full flex flex-wrap items-center justify-between gap-2 mb-5">
+    <a href="dashboard.html" class="px-3.5 py-2 rounded-xl bg-white text-primary border border-gold/30 shadow-sm font-black text-xs sm:text-sm hover:bg-slate-50 transition flex items-center gap-2">
       <i class="fa-solid fa-arrow-right"></i>
       العودة للوحة التتبع
     </a>
@@ -60,56 +60,57 @@
     </div>
   </header>
 
-  <main class="max-w-xl mx-auto w-full">
-    <div class="bg-white rounded-3xl shadow-2xl border-2 border-gold/40 overflow-hidden relative" id="pdfContent">
+  <main class="max-w-xl mx-auto w-full min-w-0">
+    <div class="bg-white rounded-3xl shadow-2xl border-2 border-gold/40 overflow-hidden relative w-full min-w-0" id="pdfContent">
       
-      <div class="emerald-gradient text-white p-6 text-center relative">
-        <div class="absolute top-4 left-4 w-12 h-12 rounded-2xl bg-white/10 border border-gold/30 flex items-center justify-center shadow">
-          <i class="fa-solid fa-file-shield text-gold text-xl"></i>
+      <div class="emerald-gradient text-white p-5 sm:p-6 text-center relative">
+        <div class="flex justify-center sm:block mb-3 sm:mb-0">
+          <div class="sm:absolute sm:top-4 sm:left-4 w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-white/10 border border-gold/30 flex items-center justify-center shadow mx-auto sm:mx-0">
+            <i class="fa-solid fa-file-shield text-gold text-lg sm:text-xl"></i>
+          </div>
         </div>
-        <span class="px-4 py-1 bg-gold/20 text-goldLight border border-gold/40 rounded-full text-xs font-black inline-block mb-2">بطاقة أمانة رسمية معتمدة</span>
-        <h1 class="text-2xl font-black text-white">إيصال إيداع ومقتنيات ضيف الرحمن</h1>
-        <p class="text-xs text-slate-200 font-bold mt-1">منصة وديعة ضيف الرقمية • مكة المكرمة والمشاعر المقدسة</p>
+        <span class="px-3.5 py-1 bg-gold/20 text-goldLight border border-gold/40 rounded-full text-xs font-black inline-block mb-2">بطاقة أمانة رسمية معتمدة</span>
+        <h1 class="text-xl sm:text-2xl font-black text-white leading-snug break-words">إيصال إيداع ومقتنيات ضيف الرحمن</h1>
+        <p class="text-xs text-slate-200 font-bold mt-1 leading-relaxed break-words">منصة وديعة ضيف الرقمية • مكة المكرمة والمشاعر المقدسة</p>
       </div>
 
-      <div class="p-8 space-y-6">
-        <div class="bg-sand border-2 border-gold/30 rounded-2xl p-4 text-center">
-          <!-- تم تعديل خط هذه الجملة خصيصاً لمنع أي تقطيع أثناء الطباعة أو العرض -->
+      <div class="p-4 sm:p-8 space-y-5 sm:space-y-6">
+        <div class="bg-sand border-2 border-gold/30 rounded-2xl p-3.5 sm:p-4 text-center">
           <span class="text-xs block mb-1 text-slate-600" style="font-family: 'Cairo', sans-serif !important; font-weight: 800 !important; letter-spacing: 0px; word-spacing: 1px;">رمز فتح الخزانة / رقم الحجز الفريد</span>
-          <p id="recCode" class="font-mono font-black text-primary text-3xl" style="letter-spacing: 2px;">------</p>
+          <p id="recCode" class="font-mono font-black text-primary text-2xl sm:text-3xl break-all" style="letter-spacing: 2px;">------</p>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm font-bold border-b border-slate-100 pb-6">
-          <div class="space-y-1">
-            <span class="text-slate-400 text-xs block">اسم ضيف الرحمن الكريم</span>
-            <p id="recName" class="text-primary font-black text-base">---</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4 text-sm font-bold border-b border-slate-100 pb-5 sm:pb-6">
+          <div class="bg-sand/60 sm:bg-transparent p-3 sm:p-0 rounded-xl space-y-1 min-w-0">
+            <span class="text-slate-500 text-xs block">اسم ضيف الرحمن الكريم</span>
+            <p id="recName" class="text-primary font-black text-sm sm:text-base break-words">---</p>
           </div>
-          <div class="space-y-1">
-            <span class="text-slate-400 text-xs block">عدد الأمتعة والمقتنيات</span>
-            <p id="recBags" class="text-primary font-black text-base">---</p>
+          <div class="bg-sand/60 sm:bg-transparent p-3 sm:p-0 rounded-xl space-y-1 min-w-0">
+            <span class="text-slate-500 text-xs block">عدد الأمتعة والمقتنيات</span>
+            <p id="recBags" class="text-primary font-black text-sm sm:text-base break-words">---</p>
           </div>
-          <div class="space-y-1">
-            <span class="text-slate-400 text-xs block">موقع ونقطة الحفظ (اللوكر)</span>
-            <p id="recLocation" class="text-primary font-black text-base">---</p>
+          <div class="bg-sand/60 sm:bg-transparent p-3 sm:p-0 rounded-xl space-y-1 min-w-0">
+            <span class="text-slate-500 text-xs block">موقع ونقطة الحفظ (اللوكر)</span>
+            <p id="recLocation" class="text-primary font-black text-sm sm:text-base break-words">---</p>
           </div>
-          <div class="space-y-1">
-            <span class="text-slate-400 text-xs block">طريقة الإيداع والتسليم</span>
-            <p id="recService" class="text-primary font-black text-base">---</p>
+          <div class="bg-sand/60 sm:bg-transparent p-3 sm:p-0 rounded-xl space-y-1 min-w-0">
+            <span class="text-slate-500 text-xs block">طريقة الإيداع والتسليم</span>
+            <p id="recService" class="text-primary font-black text-sm sm:text-base break-words">---</p>
           </div>
         </div>
 
-        <div class="bg-emerald-50 border-r-4 border-emerald-800 p-4 rounded-xl text-xs font-extrabold text-emerald-900 leading-relaxed">
+        <div class="bg-emerald-50 border-r-4 border-emerald-800 p-3.5 sm:p-4 rounded-xl text-xs font-extrabold text-emerald-900 leading-relaxed break-words">
           <i class="fa-solid fa-shield-halved ml-1 text-gold"></i>
           هذه البطاقة وثيقة رسمية معتمدة لفتح الخزانات أو استلام الأمتعة. يرجى الاحتفاظ برقم الحجز وعدم مشاركته مع أي شخص حفاظاً على أمان مقتنياتك.
         </div>
       </div>
 
-      <div class="bg-slate-50 px-8 py-5 border-t border-slate-100 flex flex-col sm:flex-row gap-3">
-        <button onclick="downloadPDF()" class="flex-1 py-3.5 rounded-xl gold-gradient text-white font-black text-sm shadow-lg hover:opacity-95 transition flex items-center justify-center gap-2">
+      <div class="bg-slate-50 px-4 sm:px-8 py-4 sm:py-5 border-t border-slate-100 flex flex-col sm:flex-row gap-3">
+        <button type="button" onclick="downloadPDF()" class="flex-1 py-3.5 px-4 rounded-xl gold-gradient text-white font-black text-xs sm:text-sm shadow-lg hover:opacity-95 transition flex items-center justify-center gap-2">
           <i class="fa-solid fa-cloud-arrow-down"></i>
           تحميل بطاقة الحجز الرسمية (PDF)
         </button>
-        <button onclick="window.location.href='dashboard.html'" class="px-6 py-3.5 rounded-xl bg-slate-200 text-slate-700 font-bold text-sm hover:bg-slate-300 transition">
+        <button type="button" onclick="window.location.href='dashboard.html'" class="px-6 py-3.5 rounded-xl bg-slate-200 text-slate-700 font-bold text-xs sm:text-sm hover:bg-slate-300 transition">
           إغلاق
         </button>
       </div>
@@ -117,7 +118,7 @@
     </div>
   </main>
 
-  <footer class="text-center text-xs text-slate-400 font-bold py-6">
+  <footer class="text-center text-xs text-slate-400 font-bold py-5">
     مشروع وديعة ضيف الرقمية ©️ 2026
   </footer>
 
@@ -132,7 +133,7 @@
       }
 
       const bookings = JSON.parse(localStorage.getItem("wadeea_bookings") || "[]");
-      let data = bookings.find(b => b.guestName.trim() === currentUser.trim());
+      let data = bookings.find(b => b.guestName && b.guestName.trim() === currentUser.trim());
 
       if (!data) {
         alert("عذراً، لا توجد أمانات أو حجوزات نشطة مسجلة باسمك حالياً.");
@@ -153,7 +154,7 @@
         margin:       10,
         filename:     'Wadeea_Official_Receipt.pdf',
         image:        { type: 'jpeg', quality: 0.98 },
-        html2canvas:  { scale: 2, useCORS: true, letterRendering: true, windowWidth: document.documentElement.offsetWidth },
+        html2canvas:  { scale: 2, useCORS: true, letterRendering: true, windowWidth: Math.max(document.documentElement.offsetWidth, 800) },
         jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
       };
       html2pdf().from(element).set(options).save();
